@@ -201,7 +201,7 @@ wheels = [
 ]
 
 [[package]]
-name = "seer-web"
+name = "squirrel"
 version = "0.2.0"
 source = { virtual = "." }
 dependencies = [
@@ -220,7 +220,7 @@ test = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "numpy", specifier = ">=1.26,<3" },
-    { name = "pytz", specifier = ">=2023.3" },
+    { name = "pytz", specifier = ">=2026.6" },
     { name = "uvicorn", specifier = ">=0.30,<1" },
 ]
 

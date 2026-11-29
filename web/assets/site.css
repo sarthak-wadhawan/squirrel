@@ -1,0 +1,149 @@
+:root {
+    color-scheme: dark;
+    --background: #000;
+    --foreground: #f4f4f4;
+    --muted: #b5b5b5;
+    --gutter: clamp(24px, 7vw, 112px);
+    --header-height: 72px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    background: var(--background);
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 5px;
+}
+
+/* Header */
+
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+
+    background: rgba(10, 10, 10, 0.65);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-inner {
+    height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    max-width: 1800px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -.6px;
+    white-space: nowrap;
+}
+
+.brand img {
+    display: block;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 40px);
+}
+
+nav a {
+    font-size: 13px;
+    font-weight: 500;
+    color: #d4d4d4;
+}
+
+nav a:hover {
+    color: white;
+}
+
+@media (max-width: 680px) {
+    :root {
+        --header-height: 60px;
+        --gutter: 20px;
+    }
+
+    .header-inner {
+        gap: 10px;
+    }
+
+    .brand {
+        font-size: 17px;
+        gap: 6px;
+    }
+
+    .brand img {
+        width: 20px;
+        height: 20px;
+    }
+
+    nav {
+        gap: 14px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+}
+
+@media (max-width: 350px) {
+    nav {
+        gap: 9px;
+    }
+
+    .header-inner {
+        padding-inline: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+nav a[aria-current="page"] { color: white; }
+/* Footer */
+
+.site-footer {
+    padding: 10px var(--gutter);
+    background: #000;
+    border-top: 1px solid #222;
+    color: var(--muted);
+    font-size: 34px;
+    text-align: center;
+}

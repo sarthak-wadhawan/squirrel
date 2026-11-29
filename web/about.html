@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1" name="viewport"/>
+        <title>Research | Squirrel</title>
+        <meta content="dark" name="color-scheme"/>
+        <meta content="The research, system design and machine learning behind Squirrel." name="description"/>
+        <link href="assets/images/squirrel-mark.svg" rel="icon" type="image/svg+xml"/>
+        <link href="assets/site.css" rel="stylesheet"/>
+        <link href="assets/about.css" rel="stylesheet"/>
+        <script defer="" src="assets/about.js"></script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-inner">
+                <a aria-label="Squirrel home" class="brand" href="./">
+                    <img alt="" height="24" src="assets/images/squirrel-mark.svg" width="24"/>
+                    <span>Squirrel</span>
+                </a>
+                <nav aria-label="Main navigation">
+                    <a href="prediction.html">Predict</a>
+                    <a href="index.html#explore">Explore</a>
+                    <a aria-current="page" href="about.html">Research</a>
+                </nav>
+            </div>
+        </header>
+        <div class="research-shell">
+            <aside class="research-sidebar">
+                <details class="research-contents" open>
+                    <summary>Contents</summary>
+                    <nav aria-label="Research chapters">
+                        <a href="#chapter-opening" aria-current="page">What exactly does Model A do?</a>
+                        <a href="#chapter-data">How I arrived at this design</a>
+                        <a href="#chapter-algorithm">What model should I use?</a>
+                        <a href="#chapter-features">Which microstructure features?</a>
+                        <a href="#chapter-design-summary">Final design &amp; input data</a>
+                        <a href="#chapter-feature-engineering">Feature engineering</a>
+                        <a href="#chapter-system-design">How I designed the system</a>
+                        <a href="#chapter-training-data">Creating the training data</a>
+                        <a href="#chapter-neural-network">Machine learning model</a>
+                        <a href="#chapter-training">How I trained Model A</a>
+                        <a href="#chapter-testing">How I tested the system</a>
+                        <a href="#chapter-results">Actual results</a>
+                        <a href="#chapter-live-prediction">How Squirrel makes a prediction</a>
+                        <a href="#chapter-decisions">How I make decisions</a>
+                        <a href="#chapter-engineering-decisions">Research &amp; engineering decisions</a>
+                    </nav>
+                </details>
+            </aside>
+            <main class="about-page" id="squirrel-about">
+                <!-- Each chapter contains the original research text and diagrams. -->
+                <!-- To edit content, find the chapter below by its descriptive ID. -->
+
+                <!-- What exactly does Model A do? -->
+                <section class="research-chapter" id="chapter-opening" tabindex="-1" aria-label="What exactly does Model A do?">
+                    <div class="hero">
+                        <h1>The research behind Squirrel.</h1>
+                        <p>Can I predict whether a stock's price will move up or down in the next five minutes? Here's how I went about finding an answer.</p>
+                    </div>
+                    <section class="opening card" id="opening">
+                        <h2>What exactly does Model A do?</h2>
+                        <div class="split">
+                            <div class="copy">
+                                <p>Model A started with a simple research question. Could the last five minutes of market activity tell me something about the next five?</p>
+                                <p>To solve this problem, I had to ask myself a few more questions.</p>
+                                <ul>
+                                    <li>What strategy do I use to predict?</li>
+                                    <li>What input data should I use?</li>
+                                    <li>What model do I use?</li>
+                                    <li>Has someone already researched this?</li>
+                                </ul>
+                                <p>That was when I found out there was a whole field called quantitative finance. People with PhDs in math, finance, computer science and even physics were working on these questions. People much smarter than me. Although slightly disheartened, I wanted to see what I could do and how far I could take it.</p>
+                            </div>
+                            <div class="visual">
+                                <h3>Example prediction output</h3>
+                                <svg aria-label="Example prediction output" role="img" viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+                                    <rect fill="#101216" height="158" rx="3" stroke="#101216" width="201" x="18" y="8"></rect>
+                                    <rect fill="#12151a" height="158" rx="3" stroke="#12151a" width="185" x="219" y="8"></rect>
+                                    <line stroke="#24272e" stroke-width="1" x1="18" x2="404" y1="38" y2="38"></line>
+                                    <line stroke="#24272e" stroke-width="1" x1="18" x2="404" y1="76" y2="76"></line>
+                                    <line stroke="#24272e" stroke-width="1" x1="18" x2="404" y1="114" y2="114"></line>
+                                    <line stroke="#24272e" stroke-width="1" x1="18" x2="404" y1="152" y2="152"></line>
+                                    <line stroke="#777b85" stroke-dasharray="4 4" stroke-width="1" x1="219" x2="219" y1="8" y2="166"></line>
+                                    <line stroke="#474b54" stroke-dasharray="4 4" stroke-width="1" x1="219" x2="404" y1="85" y2="85"></line>
+                                    <path d="M18 139 L42 125 L65 135 L85 99 L109 110 L133 79 L153 100 L176 69 L198 88 L219 85" fill="none" stroke="#dddfe5" stroke-width="2"></path>
+                                    <path d="M219 85 L244 69 L267 75 L289 42 L315 54 L344 28 L404 18" fill="none" stroke="#78d5a1" stroke-dasharray="5 4" stroke-width="2"></path>
+                                    <path d="M219 85 L244 104 L267 96 L289 135 L315 124 L344 148 L404 156" fill="none" stroke="#e88085" stroke-dasharray="5 4" stroke-width="2"></path>
+                                    <circle cx="219" cy="85" fill="#eee" r="4"></circle>
+                                    <text style="fill:#ddd" text-anchor="end" x="212" y="76">$650</text>
+                                    <text style="fill:#77d99e" text-anchor="end" x="402" y="14">UP</text>
+                                    <text style="fill:#ec8585" text-anchor="end" x="402" y="150">DOWN</text>
+                                    <text text-anchor="start" x="18" y="185">9:55</text>
+                                    <text text-anchor="middle" x="219" y="185">10:00</text>
+                                    <text text-anchor="end" x="404" y="185">10:05</text>
+                                    <text style="fill:#747985" text-anchor="middle" x="115" y="205">Observed data</text>
+                                    <text style="fill:#747985" text-anchor="middle" x="310" y="205">Prediction window</text>
+                                </svg>
+                                <div class="stats">
+                                    <div class="stat"><small>Predicted direction</small><strong><span class="green">UP</span></strong></div>
+                                    <div class="stat"><small>Estimated probability</small><strong>68%</strong></div>
+                                </div>
+                                <div class="caption">Illustrative example, not an actual market prediction.</div>
+                            </div>
+                        </div>
+                        <div class="after">
+                            <p>Suppose SPY is trading at $650 at 10:00 AM. I take market data from the previous five minutes and use it to estimate whether the price at 10:05 AM will be higher than the price at 10:00 AM.</p>
+                            <p>I am predicting direction, not the exact future price. Model A does not tell me how much money I will make, how far the price will move or whether buying an option will be profitable. That distinction becomes important when evaluating the model.</p>
+                        </div>
+                    </section>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-next" href="#chapter-data">
+                            <span>Next →</span>
+                            <strong>How I arrived at this design</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How I arrived at this design -->
+                <section class="research-chapter" id="chapter-data" tabindex="-1" aria-label="How I arrived at this design">
+                    <div class="section-intro">
+                        <h2>How I arrived at this design</h2>
+                        <p>I had a few questions and no reason to start with a complicated model. I began reading papers and working through the answers one at a time.</p>
+                    </div>
+                    <article class="card" id="data">
+                        <h2>What input data should I use?</h2>
+                        <div class="split">
+                            <div class="copy">
+                                <p>I first used one-minute OHLCV candlesticks. I engineered 11 features using price, returns, volatility and volume. The initial logistic regression model gave me a held-out AUC of about 0.50.</p>
+                                <p>That made me question the data itself. Two identical candles can conceal very different buying and selling activity.</p>
+                                <div class="citation">
+                                    <h3>The Price Impact of Order Book Events</h3>
+                                    <p>Rama Cont, Arseniy Kukanov and Sasha Stoikov, 2014</p>
+                                    <a href="https://arxiv.org/abs/1011.6402">Read the paper ↗</a>
+                                </div>
+                                <p>The researchers found that order flow imbalance explained short-term price changes more consistently than trade volume alone. So I decided to study the activity underneath the candles.</p>
+                                <p>What I wanted was a binary answer: UP or DOWN five minutes later. The first model used Elastic Net logistic regression with 11 OHLCV-derived features. I was not satisfied with its ability to distinguish those two outcomes, so I changed the inputs rather than immediately increasing the model size.</p>
+                                <p>Cont's order flow imbalance measures changes in supply and demand at the best quotes. It is different from my signed trade-volume imbalance. The paper does not prove that microstructure will beat OHLCV for my specific five-minute forecast, but it gave me a reason to test it.</p>
+                            </div>
+                            <div class="visual">
+                                <h3>What changes when I change the input?</h3>
+                                <div class="compare-grid">
+                                    <div>
+                                        <h4>OHLCV</h4>
+                                        <svg aria-label="Illustrative candlesticks" role="img" viewBox="0 0 240 165">
+                                            <line stroke="#79bd9d" stroke-width="2" x1="24" x2="24" y1="64.5" y2="136.5"></line>
+                                            <rect fill="#79bd9d" height="34.5" rx="2" width="16" x="16" y="82.5"></rect>
+                                            <line stroke="#bd7a81" stroke-width="2" x1="61" x2="61" y1="69.0" y2="123.0"></line>
+                                            <rect fill="#bd7a81" height="21.0" rx="2" width="16" x="53" y="82.5"></rect>
+                                            <line stroke="#79bd9d" stroke-width="2" x1="98" x2="98" y1="36.0" y2="117.0"></line>
+                                            <rect fill="#79bd9d" height="46.5" rx="2" width="16" x="90" y="57.0"></rect>
+                                            <line stroke="#bd7a81" stroke-width="2" x1="135" x2="135" y1="42.0" y2="97.5"></line>
+                                            <rect fill="#bd7a81" height="18.0" rx="2" width="16" x="127" y="57.0"></rect>
+                                            <line stroke="#79bd9d" stroke-width="2" x1="172" x2="172" y1="18.0" y2="87.0"></line>
+                                            <rect fill="#79bd9d" height="40.5" rx="2" width="16" x="164" y="34.5"></rect>
+                                            <line stroke="#bd7a81" stroke-width="2" x1="209" x2="209" y1="22.5" y2="67.5"></line>
+                                            <rect fill="#bd7a81" height="15.0" rx="2" width="16" x="201" y="34.5"></rect>
+                                            <line stroke="#34363c" x1="4" x2="236" y1="151" y2="151"></line>
+                                        </svg>
+                                        <p>Price and volume summaries</p>
+                                    </div>
+                                    <div>
+                                        <h4>Market microstructure</h4>
+                                        <svg aria-label="Illustrative bid and ask queues" role="img" viewBox="0 0 240 165">
+                                            <rect fill="#6ba688" height="17" rx="3" width="83" x="26" y="15"></rect>
+                                            <rect fill="#ae7179" height="17" rx="3" width="27" x="119" y="15"></rect>
+                                            <rect fill="#6ba688" height="17" rx="3" width="69" x="40" y="41"></rect>
+                                            <rect fill="#ae7179" height="17" rx="3" width="44" x="119" y="41"></rect>
+                                            <rect fill="#6ba688" height="17" rx="3" width="55" x="54" y="67"></rect>
+                                            <rect fill="#ae7179" height="17" rx="3" width="56" x="119" y="67"></rect>
+                                            <rect fill="#6ba688" height="17" rx="3" width="34" x="75" y="93"></rect>
+                                            <rect fill="#ae7179" height="17" rx="3" width="74" x="119" y="93"></rect>
+                                            <rect fill="#6ba688" height="17" rx="3" width="21" x="88" y="119"></rect>
+                                            <rect fill="#ae7179" height="17" rx="3" width="91" x="119" y="119"></rect>
+                                            <text fill="#9ecbb2" font-size="13" text-anchor="middle" x="63" y="154">Bids</text>
+                                            <text fill="#d4a1a5" font-size="13" text-anchor="middle" x="162" y="154">Asks</text>
+                                        </svg>
+                                        <p>Orders, quotes and executed trades</p>
+                                    </div>
+                                </div>
+                                <p class="caption">Conceptual comparison. Model A uses top-of-book quotes, not full depth.</p>
+                            </div>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-opening">
+                            <span>← Previous</span>
+                            <strong>What exactly does Model A do?</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-algorithm">
+                            <span>Next →</span>
+                            <strong>What model should I use?</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- What model should I use? -->
+                <section class="research-chapter" id="chapter-algorithm" tabindex="-1" aria-label="What model should I use?">
+                    <article class="card" id="algorithm">
+                        <h2>What model should I use?</h2>
+                        <div class="paper-intro">
+                            <p>I was looking at different ways of learning relationships in the data. Then I came across a study comparing several neural networks and conventional models on the same limit order book prediction tasks.</p>
+                            <div class="citation">
+                                <h3>Deep Learning Modelling of the Limit Order Book: A Comparative Perspective</h3>
+                                <p>Antonio Briola, Jeremy Turiel and Tomaso Aste, 2020</p>
+                                <a href="https://arxiv.org/abs/2007.07319">Read the paper ↗</a>
+                            </div>
+                        </div>
+                        <div class="visual research-chart">
+                            <div class="chart-heading">
+                                <div>
+                                    <h3>Balanced prediction accuracy</h3>
+                                    <p>Three event-based prediction horizons</p>
+                                </div>
+                                <div class="legend"><span><i style="background:#757b8c"></i>H10</span><span><i style="background:#9fa8c0"></i>H50</span><span><i style="background:#e3e7f3"></i>H100</span></div>
+                            </div>
+                            <div class="chart-scroll" tabindex="0" aria-label="Scrollable balanced accuracy chart">
+                                <svg aria-label="Balanced accuracy across three event-based prediction horizons" role="img" viewBox="0 0 760 316">
+                                <line stroke="#303239" stroke-width="1" x1="47" x2="746" y1="252.0" y2="252.0"></line>
+                                <text fill="#8e929d" font-size="11" text-anchor="end" x="36" y="256.0">0%</text>
+                                <line stroke="#303239" stroke-width="1" x1="47" x2="746" y1="199.0" y2="199.0"></line>
+                                <text fill="#8e929d" font-size="11" text-anchor="end" x="36" y="203.0">20%</text>
+                                <line stroke="#303239" stroke-width="1" x1="47" x2="746" y1="146.0" y2="146.0"></line>
+                                <text fill="#8e929d" font-size="11" text-anchor="end" x="36" y="150.0">40%</text>
+                                <line stroke="#303239" stroke-width="1" x1="47" x2="746" y1="93.0" y2="93.0"></line>
+                                <text fill="#8e929d" font-size="11" text-anchor="end" x="36" y="97.0">60%</text>
+                                <line stroke="#303239" stroke-width="1" x1="47" x2="746" y1="40.0" y2="40.0"></line>
+                                <text fill="#8e929d" font-size="11" text-anchor="end" x="36" y="44.0">80%</text>
+                                <rect fill="#757b8c" height="87.45" rx="3" width="24" x="61" y="164.55"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="73" y="157.55">33</text>
+                                <rect fill="#9fa8c0" height="87.45" rx="3" width="24" x="89" y="164.55"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="101" y="157.55">33</text>
+                                <rect fill="#e3e7f3" height="87.45" rx="3" width="24" x="117" y="164.55"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="129" y="157.55">33</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="101" y="274">Random</text>
+                                <rect fill="#757b8c" height="121.89999999999999" rx="3" width="24" x="176" y="130.10000000000002"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="188" y="123.10000000000002">46</text>
+                                <rect fill="#9fa8c0" height="124.55" rx="3" width="24" x="204" y="127.45"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="216" y="120.45">47</text>
+                                <rect fill="#e3e7f3" height="140.45" rx="3" width="24" x="232" y="111.55000000000001"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="244" y="104.55000000000001">53</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="216" y="274">Logistic</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="216" y="288">regression</text>
+                                <rect fill="#757b8c" height="124.55" rx="3" width="24" x="291" y="127.45"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="303" y="120.45">47</text>
+                                <rect fill="#9fa8c0" height="135.15" rx="3" width="24" x="319" y="116.85"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="331" y="109.85">51</text>
+                                <rect fill="#e3e7f3" height="100.7" rx="3" width="24" x="347" y="151.3"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="359" y="144.3">38</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="331" y="274">LSTM</text>
+                                <rect fill="#757b8c" height="145.75" rx="3" width="24" x="406" y="106.25"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="418" y="99.25">55</text>
+                                <rect fill="#9fa8c0" height="111.3" rx="3" width="24" x="434" y="140.7"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="446" y="133.7">42</text>
+                                <rect fill="#e3e7f3" height="137.79999999999998" rx="3" width="24" x="462" y="114.20000000000002"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="474" y="107.20000000000002">52</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="446" y="274">Attention</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="446" y="288">LSTM</text>
+                                <rect fill="#757b8c" height="151.04999999999998" rx="3" width="24" x="521" y="100.95000000000002"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="533" y="93.95000000000002">57</text>
+                                <rect fill="#9fa8c0" height="148.4" rx="3" width="24" x="549" y="103.6"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="561" y="96.6">56</text>
+                                <rect fill="#e3e7f3" height="145.75" rx="3" width="24" x="577" y="106.25"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="589" y="99.25">55</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="561" y="274">CNN-LSTM</text>
+                                <rect fill="#ffffff" height="232" opacity=".045" rx="7" width="104" x="628" y="27"></rect>
+                                <rect fill="#757b8c" height="148.4" rx="3" width="24" x="636" y="103.6"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="648" y="96.6">56</text>
+                                <rect fill="#9fa8c0" height="156.35" rx="3" width="24" x="664" y="95.65"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="676" y="88.65">59</text>
+                                <rect fill="#e3e7f3" height="161.65" rx="3" width="24" x="692" y="90.35"></rect>
+                                <text fill="#d8dbe3" font-size="11" text-anchor="middle" x="704" y="83.35">61</text>
+                                <text fill="#b7bbc4" font-size="11" text-anchor="middle" x="676" y="274">MLP</text>
+                            </svg>
+                            </div>
+                            <p class="caption">Briola, Turiel and Aste, Table 7. Event horizons are not equivalent to five minutes.</p>
+                        </div>
+                        <div class="split below">
+                            <div class="copy">
+                                <h3>Why I chose an MLP</h3>
+                                <p>The MLP had the highest weighted F1 score at H100 in this comparison. I already knew the math, so I went through it again by hand. A small MLP was simple to implement and fast to run.</p>
+                                <p>I had also considered LSTM approaches with shorter and longer prediction horizons. The results in this paper made me put that idea aside for the first prototype. The next question was whether my own inputs would be predictive.</p>
+                                <p>That does not mean the MLP is universally the best model. I chose it as a starting point for my own experiment.</p>
+                            </div>
+                            <div class="visual">
+                                <h3>Weighted F1 score at H100</h3>
+                                <div class="rank">
+                                    <span>MLP</span>
+                                    <b>63%</b>
+                                    <div class="track"><i style="width:63%;background:#bfc8e0"></i></div>
+                                </div>
+                                <div class="rank">
+                                    <span>CNN-LSTM</span>
+                                    <b>61%</b>
+                                    <div class="track"><i style="width:61%;background:#696e7d"></i></div>
+                                </div>
+                                <div class="rank">
+                                    <span>Logistic regression</span>
+                                    <b>60%</b>
+                                    <div class="track"><i style="width:60%;background:#696e7d"></i></div>
+                                </div>
+                                <div class="rank">
+                                    <span>Shallow LSTM</span>
+                                    <b>47%</b>
+                                    <div class="track"><i style="width:47%;background:#696e7d"></i></div>
+                                </div>
+                                <div class="rank">
+                                    <span>Attention LSTM</span>
+                                    <b>24%</b>
+                                    <div class="track"><i style="width:24%;background:#696e7d"></i></div>
+                                </div>
+                                <p class="caption">Selected models from Table 7.</p>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>Why I chose a small network</h3>
+                            <p>I knew the MLP math, worked through it again by hand and wanted a model that would be quick to train and run. I also considered an LSTM with a short-horizon head and a long-horizon head. I kept asking myself how short and how long those horizons should be. The comparatively weak LSTM results in this study made me put that approach aside for the first prototype. I chose an MLP as the starting point, not as proof that it would beat every other model on my own data.</p>
+                            <div class="split">
+                                <div>
+                                    <p>DeepLOB uses convolutional layers and LSTMs to learn from a much richer order book. My data contains top-of-book quotes and trades, so copying that architecture would not reproduce its experiment. A small MLP lets me investigate the four inputs without introducing unnecessary complexity.</p>
+                                    <div class="citation">
+                                        <h3>DeepLOB: Deep Convolutional Neural Networks for Limit Order Books</h3>
+                                        <p>Zihao Zhang, Stefan Zohren and Stephen Roberts, 2019</p>
+                                        <a href="https://arxiv.org/abs/1808.03668">Read the paper ↗</a>
+                                    </div>
+                                </div>
+                                <div class="visual">
+                                    <h3>Paper architecture versus my model</h3>
+                                    <div class="architecture-compare">
+                                        <div>
+                                            <h4>Briola et al. MLP</h4>
+                                            <p>400 inputs</p>
+                                            <div class="layer">400</div>
+                                            <div class="layer">512</div>
+                                            <div class="layer">1024</div>
+                                            <div class="layer">1024</div>
+                                            <div class="layer">64</div>
+                                            <div class="layer">3 outputs</div>
+                                        </div>
+                                        <div>
+                                            <h4>Model A</h4>
+                                            <p>20 inputs</p>
+                                            <div class="layer">20</div>
+                                            <div class="layer">8</div>
+                                            <div class="layer">1 output</div>
+                                        </div>
+                                    </div>
+                                    <p class="caption">Different datasets, input representations and prediction tasks.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-data">
+                            <span>← Previous</span>
+                            <strong>How I arrived at this design</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-features">
+                            <span>Next →</span>
+                            <strong>Which microstructure features?</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Which microstructure features? -->
+                <section class="research-chapter" id="chapter-features" tabindex="-1" aria-label="Which microstructure features?">
+                    <article class="card" id="features">
+                        <h2>Which microstructure features should I use?</h2>
+                        <div class="split">
+                            <div class="copy">
+                                <p>I wanted the inputs to have a clear financial meaning. Gould and Bonart's research on queue imbalance gave me one way to study displayed buying and selling pressure.</p>
+                                <div class="citation">
+                                    <h3>Queue Imbalance as a One-Tick-Ahead Price Predictor in a Limit Order Book</h3>
+                                    <p>Martin Gould and Julius Bonart, 2016</p>
+                                    <a href="https://arxiv.org/abs/1512.03492">Read the paper ↗</a>
+                                </div>
+                                <p>I settled on queue imbalance, signed trade-volume imbalance, relative spread and midpoint return. These four values describe what is happening in each minute.</p>
+                            </div>
+                            <div class="visual">
+                                <h3>Experiment with queue imbalance</h3>
+                                <div class="row">Bid size <b id="bidval">800</b></div>
+                                <input aria-label="Bid size" id="bid" max="1500" min="100" step="100" type="range" value="800"/>
+                                <div class="row">Ask size <b id="askval">200</b></div>
+                                <input aria-label="Ask size" id="ask" max="1500" min="100" step="100" type="range" value="200"/>
+                                <div class="bar">
+                                    <div class="buy" id="qb" style="width:80%"></div>
+                                    <div class="sell" style="flex:1"></div>
+                                </div>
+                                <div style="text-align:center;margin-top:14px">
+                                    <strong aria-live="polite" class="green" id="qnum" style="font-size:34px;font-weight:520">0.600</strong>
+                                    <div class="caption" id="qtext">Larger displayed bid queue</div>
+                                </div>
+                                <div style="margin-top:16px;position:relative">
+                                    <div style="height:4px;background:#373a42;border-radius:5px"></div>
+                                    <i id="qdot" style="position:absolute;top:-4px;left:80%;width:12px;height:12px;border-radius:50%;background:#77d99e;transform:translateX(-50%)"></i>
+                                    <div class="row"><span>−1</span><span>0</span><span>+1</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>How do I determine buying and selling pressure?</h3>
+                            <div class="split">
+                                <div>
+                                    <p>Every trade has both a buyer and a seller. I needed to infer which participant initiated it. Lee and Ready studied how to infer this using transaction prices and quotes. Their work gave me a way to think about classifying trades, although my implementation uses its own causal timestamp rules.</p>
+                                    <div class="citation">
+                                        <h3>Inferring Trade Direction from Intraday Data</h3>
+                                        <p>Charles Lee and Mark Ready, 1991</p>
+                                        <a href="https://doi.org/10.1111/j.1540-6261.1991.tb02683.x">Read the paper ↗</a>
+                                    </div>
+                                </div>
+                                <div class="visual">
+                                    <h3>Trade classification</h3>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Trade price</th>
+                                                <th>Inferred initiator</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Above midpoint</td>
+                                                <td class="green">Buyer</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Below midpoint</td>
+                                                <td class="red">Seller</td>
+                                            </tr>
+                                            <tr>
+                                                <td>At midpoint</td>
+                                                <td>Apply tick rule</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <p class="caption">Compare with the most recent eligible quote, never a future quote.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>How the research came together</h3>
+                            <p>I had an answer to the questions I started with. I would use five minutes of quotes and trades, convert them into four meaningful features per minute, and train a small MLP to classify the next five-minute price movement.</p>
+                            <div class="visual research-flow">
+                                <div><strong>OHLCV experiment</strong><span>11 features · Elastic Net</span></div>
+                                <div><strong>Microstructure</strong><span>Cont et al. · Gould and Bonart · Lee and Ready</span></div>
+                                <div><strong>Model choice</strong><span>Briola, Turiel and Aste</span></div>
+                                <div><strong>Model A</strong><span>20 inputs · 8 hidden neurons · 1 output</span></div>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>How long does the signal last?</h3>
+                            <p>The five-minute horizon was my original objective, not a conclusion of the papers. Research on multiple prediction horizons is relevant here.</p>
+                            <div class="citation">
+                                <h3>Deep Order Flow Imbalance: Extracting Alpha at Multiple Horizons from the Limit Order Book</h3>
+                                <p>Petter Kolm, Jeremy Turiel and Nicholas Westray, 2023</p>
+                                <a href="https://doi.org/10.1111/mafi.12413">Read the paper ↗</a>
+                            </div>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-algorithm">
+                            <span>← Previous</span>
+                            <strong>What model should I use?</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-design-summary">
+                            <span>Next →</span>
+                            <strong>Final design &amp; input data</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Final design and input data -->
+                <section class="research-chapter" id="chapter-design-summary" tabindex="-1" aria-label="Final design &amp; input data">
+                    <article class="card" id="design-summary">
+                        <h2>How I arrived at the final design</h2>
+                        <p>The first experiment and the microstructure prototype differ in both input data and algorithm. This is the design I settled on.</p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col"></th>
+                                        <th scope="col">Original Model A</th>
+                                        <th scope="col">Current Model A</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Data</td>
+                                        <td>OHLCV candlesticks</td>
+                                        <td>Individual quotes and trades</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Features</td>
+                                        <td>11</td>
+                                        <td>4 per minute</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Algorithm</td>
+                                        <td>Elastic Net logistic regression</td>
+                                        <td>Multilayer perceptron</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Input</td>
+                                        <td>Price and volume indicators</td>
+                                        <td>Market microstructure</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Prediction horizon</td>
+                                        <td>5 minutes</td>
+                                        <td>5 minutes</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="card" id="alpaca">
+                        <h2>How do I get the input data?</h2>
+                        <div class="split">
+                            <div>
+                                <p>Now that I knew which inputs I needed, I had to find a source for historical and recent quotes and trades. I landed on Alpaca. It provides the raw market data that Model A processes. It does not make predictions for me.</p>
+                                <div class="table-scroll">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Data</th>
+                                                <th scope="col">Information</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Bars</td>
+                                                <td>Open, high, low, close and volume</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Quotes</td>
+                                                <td>Bid price, ask price, bid size and ask size</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Trades</td>
+                                                <td>Executed price, quantity and timestamp</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <h3>Understanding quotes</h3>
+                                <p>The bid is the highest displayed price someone is willing to pay. The ask is the lowest displayed price someone is willing to sell for.</p>
+                                <p>In this example, there is four times as much displayed quantity on the buying side. That might contain information about near-term price direction. It does not guarantee that the price will rise, because orders can be cancelled or consumed.</p>
+                            </div>
+                            <div>
+                                <div class="visual">
+                                    <h3>Example of the top of an order book</h3>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+                                        <div>
+                                            <div class="tiny green">Buy orders</div>
+                                            <div class="green" style="font-size:26px;margin:9px 0">$649.99</div>
+                                            <div class="tiny">Best bid</div>
+                                            <div class="bar">
+                                                <div class="buy" style="width:100%"></div>
+                                            </div>
+                                            800 units
+                                        </div>
+                                        <div>
+                                            <div class="tiny red">Sell orders</div>
+                                            <div class="red" style="font-size:26px;margin:9px 0">$650.01</div>
+                                            <div class="tiny">Best ask</div>
+                                            <div class="bar">
+                                                <div class="sell" style="width:25%"></div>
+                                            </div>
+                                            200 units
+                                        </div>
+                                    </div>
+                                    <div class="stats">
+                                        <div class="stat"><small>Midpoint</small><strong>$650.00</strong></div>
+                                        <div class="stat"><small>Bid-ask spread</small><strong>$0.02</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="trades">
+                            <h3>Understanding trades</h3>
+                            <div class="split">
+                                <div>
+                                    <p>Quotes tell me what participants are willing to do. Trades tell me what transactions actually happened.</p>
+                                    <p>If someone repeatedly buys at the asking price, they are showing a willingness to pay more to execute immediately.</p>
+                                    <p>I try to measure that buying or selling pressure.</p>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>Executed trades</h3>
+                                        <div class="table-scroll">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Time</th>
+                                                        <th scope="col">Executed price</th>
+                                                        <th scope="col">Shares</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>09:59:01</td>
+                                                        <td>$650.01</td>
+                                                        <td>100</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:59:02</td>
+                                                        <td>$650.01</td>
+                                                        <td>250</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:59:03</td>
+                                                        <td>$649.99</td>
+                                                        <td>50</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:59:04</td>
+                                                        <td>$650.01</td>
+                                                        <td>200</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="caption">Source: <a href="https://docs.alpaca.markets/docs/market-data">Alpaca market data documentation</a>. I use top-of-book data, not the full multi-level order book.</p>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-features">
+                            <span>← Previous</span>
+                            <strong>Which microstructure features?</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-feature-engineering">
+                            <span>Next →</span>
+                            <strong>Feature engineering</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Feature engineering -->
+                <section class="research-chapter" id="chapter-feature-engineering" tabindex="-1" aria-label="Feature engineering">
+                    <article class="card" id="feature-engineering">
+                        <h2>Feature engineering</h2>
+                        <p>Raw market data is too irregular to feed directly into my particular neural network. I convert each minute of market activity into four numbers. Each number measures something specific.</p>
+                        <div class="prose">
+                            <div>
+                                <h3>Feature 1. Queue imbalance</h3>
+                                <p>Queue imbalance measures the difference between displayed buying and selling quantities.</p>
+                                <div class="equation">QI = (V<sub>bid</sub> − V<sub>ask</sub>) / (V<sub>bid</sub> + V<sub>ask</sub>)</div>
+                                <p>A positive value indicates a larger bid queue. A negative value indicates a larger ask queue. Zero means they are balanced.</p>
+                                <div class="equation">QI = (800 − 200) / (800 + 200) = 0.60</div>
+                            </div>
+                        </div>
+                        <div class="sub" id="signed-volume">
+                            <h3>Feature 2. Signed trade-volume imbalance</h3>
+                            <div class="split">
+                                <div>
+                                    <p>Queue imbalance studies displayed orders. Signed volume imbalance studies executed trades.</p>
+                                    <div class="equation">SVI = (V<sub>buy</sub> − V<sub>sell</sub>) / V<sub>total</sub></div>
+                                    <p>Suppose I identify 550 shares of buyer-initiated trades and 50 shares of seller-initiated trades. SVI = 0.833.</p>
+                                    <p>I am interested in which participant initiated the transaction.</p>
+                                    <p>Every transaction has both a buyer and a seller. The question is which participant initiated the transaction. My <code>trade_signing.py</code> implements the decision process shown here.</p>
+                                    <p>The tick rule compares the current trade price with the preceding trade price. If prices are identical, it reuses the previous known sign.</p>
+                                    <p>I never look at a future quote to classify an earlier trade. Unresolved trades contribute no signed volume.</p>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>Trade signing decision process</h3>
+                                        <svg aria-label="Trade signing decision process" role="img" viewBox="0 0 420 275" xmlns="http://www.w3.org/2000/svg">
+                                            <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="210" x="105" y="5"></rect>
+                                            <text text-anchor="middle" x="210.0" y="24.0">New trade received</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="35" y2="49"></line>
+                                            <circle cx="210" cy="49" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="40" rx="6" stroke="#33353e" width="260" x="80" y="49"></rect>
+                                            <text text-anchor="middle" x="210.0" y="68.0">Does the provider identify</text>
+                                            <text style="fill:#747985;font-size:9px" text-anchor="middle" x="210.0" y="82.0">the aggressor?</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="80" x2="44" y1="69" y2="69"></line>
+                                            <line stroke="#50535e" stroke-width="1" x1="44" x2="44" y1="69" y2="106"></line>
+                                            <circle cx="44" cy="106" fill="#737782" r="2"></circle>
+                                            <text style="font-size:9px" text-anchor="middle" x="62" y="62">Yes</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="89" y2="106"></line>
+                                            <circle cx="210" cy="106" fill="#737782" r="2"></circle>
+                                            <text style="font-size:9px" text-anchor="start" x="221" y="101">No</text>
+                                            <rect fill="#16181d" height="40" rx="6" stroke="#33353e" width="80" x="4" y="106"></rect>
+                                            <text text-anchor="middle" x="44.0" y="130.0">Use side</text>
+                                            <rect fill="#16181d" height="40" rx="6" stroke="#33353e" width="310" x="100" y="106"></rect>
+                                            <text text-anchor="middle" x="255.0" y="130.0">Compare price with causal midpoint</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="255" x2="255" y1="146" y2="162"></line>
+                                            <line stroke="#50535e" stroke-width="1" x1="65" x2="350" y1="162" y2="162"></line>
+                                            <line stroke="#50535e" stroke-width="1" x1="65" x2="65" y1="162" y2="181"></line>
+                                            <circle cx="65" cy="181" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="116" x="7" y="181"></rect>
+                                            <text style="fill:#77d99e" text-anchor="middle" x="65" y="200">BUY +1</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="162" y2="181"></line>
+                                            <circle cx="210" cy="181" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="116" x="152" y="181"></rect>
+                                            <text style="fill:#b1b3bc" text-anchor="middle" x="210" y="200">Tick rule</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="350" x2="350" y1="162" y2="181"></line>
+                                            <circle cx="350" cy="181" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="116" x="292" y="181"></rect>
+                                            <text style="fill:#ec8585" text-anchor="middle" x="350" y="200">SELL −1</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="211" y2="226"></line>
+                                            <circle cx="210" cy="226" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="42" rx="6" stroke="#33353e" width="240" x="90" y="226"></rect>
+                                            <text text-anchor="middle" x="210.0" y="246.0">Compare previous trade price</text>
+                                            <text style="fill:#747985;font-size:9px" text-anchor="middle" x="210.0" y="260.0">Higher = BUY; lower = SELL</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="spread-and-return">
+                            <h3>Feature 3. Relative spread and Feature 4. Midpoint return</h3>
+                            <div class="split">
+                                <div>
+                                    <p>The spread measures the distance between the bid and ask. It gives me information about liquidity and the immediate cost of crossing the spread.</p>
+                                    <div class="equation">RS = (P<sub>ask</sub> − P<sub>bid</sub>) / Midpoint</div>
+                                    <p>Midpoint return tells the model how the price has been moving.</p>
+                                    <div class="equation">R<sub>t</sub> = (M<sub>t</sub> − M<sub>t−1</sub>) / M<sub>t−1</sub></div>
+                                    <div class="equation">RS = (650.01 − 649.99) / 650 = 0.00003077</div>
+                                    <p>I divide by the midpoint to express the spread relative to the instrument's price. This is more useful than comparing absolute dollar spreads across instruments with different prices.</p>
+                                    <div class="equation">M<sub>t</sub> = (Bid<sub>t</sub> + Ask<sub>t</sub>) / 2</div>
+                                    <p>I use the midpoint because individual trades can alternate between the bid and ask even when the underlying quoted market has barely changed.</p>
+                                    <p>All four features are implemented in <a href="https://github.com/sarthak-wadhawan/model-a/blob/main/src/model_a/features.py">features.py</a>.</p>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>Combining the features</h3>
+                                        <div class="table-scroll">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Time</th>
+                                                        <th scope="col">Queue</th>
+                                                        <th scope="col">Volume</th>
+                                                        <th scope="col">Spread</th>
+                                                        <th scope="col">Return</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>09:56</td>
+                                                        <td>0.22</td>
+                                                        <td>0.35</td>
+                                                        <td>0.00003</td>
+                                                        <td>0.0001</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:57</td>
+                                                        <td>−0.15</td>
+                                                        <td>−0.08</td>
+                                                        <td>0.00004</td>
+                                                        <td>−0.0002</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:58</td>
+                                                        <td>0.31</td>
+                                                        <td>0.42</td>
+                                                        <td>0.00003</td>
+                                                        <td>0.0003</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>09:59</td>
+                                                        <td>0.48</td>
+                                                        <td>0.56</td>
+                                                        <td>0.00002</td>
+                                                        <td>0.0004</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>10:00</td>
+                                                        <td>0.60</td>
+                                                        <td>0.83</td>
+                                                        <td>0.00003</td>
+                                                        <td>0.0002</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="stats" style="justify-content:center;font-size:18px">5 minutes × 4 features = 20 inputs</div>
+                                        <div class="caption">The oldest minute comes first. I flatten the table into 20 numbers.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p>For each prediction, I take five consecutive completed minute summaries. I flatten the table into an array of 20 numbers. The oldest minute comes first. This array is what I pass into the neural network.</p>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-design-summary">
+                            <span>← Previous</span>
+                            <strong>Final design &amp; input data</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-system-design">
+                            <span>Next →</span>
+                            <strong>How I designed the system</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How I designed the system -->
+                <section class="research-chapter" id="chapter-system-design" tabindex="-1" aria-label="How I designed the system">
+                    <article class="card" id="system-design">
+                        <h2>How I designed the system</h2>
+                        <div class="split">
+                            <div>
+                                <p>I divide Model A into two pipelines. One trains the model using historical data. The other uses the trained model to make predictions.</p>
+                                <p>Keeping these separate means I don't need to retrain the neural network every time someone requests a prediction.</p>
+                                <p>For the original research pipeline, I used Python, NumPy, pandas, PyTorch, scikit-learn and the Alpaca SDK. Squirrel deploys a smaller inference-only backend using FastAPI, NumPy, exported JSON weights and Alpaca REST requests.</p>
+                                <div class="note">The saved model and scaler connect the training pipeline to the live prediction pipeline.</div>
+                                <p>I don't need a GPU cluster, a large database or distributed computing for this experiment. The neural network is small enough to run on an ordinary laptop.</p>
+                                <p>See the <a href="https://github.com/sarthak-wadhawan/model-a">Model A repository</a>.</p>
+                            </div>
+                            <div>
+                                <div class="visual">
+                                    <h3>System architecture</h3>
+                                    <svg aria-label="System architecture" role="img" viewBox="0 0 420 411" xmlns="http://www.w3.org/2000/svg">
+                                        <rect fill="#16181d" height="39" rx="6" stroke="#33353e" width="190" x="115" y="5"></rect>
+                                        <text text-anchor="middle" x="210.0" y="23.5">Alpaca Market Data API</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="210.0" y="37.5">Quotes and trades</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="44" y2="57"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="315" y1="57" y2="57"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="57" y2="73"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="57" y2="73"></line>
+                                        <text style="fill:#777b85;font-size:9px" text-anchor="middle" x="105" y="69">OFFLINE TRAINING</text>
+                                        <text style="fill:#777b85;font-size:9px" text-anchor="middle" x="315" y="69">LIVE INFERENCE</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="80"></rect>
+                                        <text text-anchor="middle" x="105.0" y="97.0">Historical events</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="111.0">events.csv</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="80"></rect>
+                                        <text text-anchor="middle" x="315.0" y="97.0">Recent events</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="111.0">REST API request</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="116" y2="125"></line>
+                                        <circle cx="105" cy="125" fill="#737782" r="2"></circle>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="116" y2="125"></line>
+                                        <circle cx="315" cy="125" fill="#737782" r="2"></circle>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="125"></rect>
+                                        <text text-anchor="middle" x="105.0" y="142.0">Feature cache</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="156.0">minute_features.csv</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="125"></rect>
+                                        <text text-anchor="middle" x="315.0" y="142.0">Feature calculation</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="156.0">5 minute summaries</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="161" y2="170"></line>
+                                        <circle cx="105" cy="170" fill="#737782" r="2"></circle>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="161" y2="170"></line>
+                                        <circle cx="315" cy="170" fill="#737782" r="2"></circle>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="170"></rect>
+                                        <text text-anchor="middle" x="105.0" y="187.0">Sequence builder</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="201.0">20 inputs + target</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="170"></rect>
+                                        <text text-anchor="middle" x="315.0" y="187.0">Sequence builder</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="201.0">20 inputs</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="206" y2="215"></line>
+                                        <circle cx="105" cy="215" fill="#737782" r="2"></circle>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="206" y2="215"></line>
+                                        <circle cx="315" cy="215" fill="#737782" r="2"></circle>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="215"></rect>
+                                        <text text-anchor="middle" x="105.0" y="232.0">Train / validation</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="246.0">Chronological split</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="215"></rect>
+                                        <text text-anchor="middle" x="315.0" y="232.0">Saved scaler</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="246.0">Normalize inputs</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="251" y2="260"></line>
+                                        <circle cx="105" cy="260" fill="#737782" r="2"></circle>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="251" y2="260"></line>
+                                        <circle cx="315" cy="260" fill="#737782" r="2"></circle>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="260"></rect>
+                                        <text text-anchor="middle" x="105.0" y="277.0">MLP training</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="291.0">PyTorch + Adam</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="260"></rect>
+                                        <text text-anchor="middle" x="315.0" y="277.0">Frozen MLP</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="291.0">Forward pass</text>
+                                        <line stroke="#50535e" stroke-width="1" x1="105" x2="105" y1="296" y2="305"></line>
+                                        <circle cx="105" cy="305" fill="#737782" r="2"></circle>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="296" y2="305"></line>
+                                        <circle cx="315" cy="305" fill="#737782" r="2"></circle>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="12" y="305"></rect>
+                                        <text text-anchor="middle" x="105.0" y="322.0">Saved artifacts</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="105.0" y="336.0">model.pt + scaler.json</text>
+                                        <rect fill="#16181d" height="36" rx="6" stroke="#33353e" width="186" x="222" y="305"></rect>
+                                        <text text-anchor="middle" x="315.0" y="322.0">Prediction</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="315.0" y="336.0">Direction + probability</text>
+                                        <line stroke="#777b85" stroke-dasharray="4 4" stroke-width="1" x1="198" x2="210" y1="323" y2="323"></line>
+                                        <line stroke="#777b85" stroke-dasharray="4 4" stroke-width="1" x1="210" x2="210" y1="323" y2="233"></line>
+                                        <line stroke="#777b85" stroke-dasharray="4 4" stroke-width="1" x1="210" x2="222" y1="233" y2="233"></line>
+                                        <line stroke="#777b85" stroke-dasharray="4 4" stroke-width="1" x1="210" x2="222" y1="278" y2="278"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="315" y1="341" y2="354"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="315" x2="210" y1="354" y2="354"></line>
+                                        <line stroke="#50535e" stroke-width="1" x1="210" x2="210" y1="354" y2="366"></line>
+                                        <rect fill="#16181d" height="38" rx="6" stroke="#33353e" width="190" x="115" y="366"></rect>
+                                        <text text-anchor="middle" x="210.0" y="384.0">Squirrel</text>
+                                        <text style="fill:#747985;font-size:9px" text-anchor="middle" x="210.0" y="398.0">Web application / API</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="original-codebase">
+                            <h3>The original research codebase</h3>
+                            <div class="split equal">
+                                <div>
+                                    <div class="table-scroll">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">File</th>
+                                                    <th scope="col">Responsibility</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>data_loader.py</td>
+                                                    <td>Read market events</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>trade_signing.py</td>
+                                                    <td>Classify trades</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>features.py</td>
+                                                    <td>Calculate features</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>cache_builder.py</td>
+                                                    <td>Process historical events</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>cache_loader.py</td>
+                                                    <td>Construct training sequences</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>sequences.py</td>
+                                                    <td>Define model observations</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>preprocessing.py</td>
+                                                    <td>Standardize inputs</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="table-scroll">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">File</th>
+                                                    <th scope="col">Responsibility</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>model.py</td>
+                                                    <td>Define neural network</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>training.py</td>
+                                                    <td>Train the model</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>prediction.py</td>
+                                                    <td>Run predictions</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>replay_model_a.py</td>
+                                                    <td>Replay market conditions</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>live_model_a.py</td>
+                                                    <td>Request recent data</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>run_real_mvp.py</td>
+                                                    <td>Run historical experiment</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>Why I cache historical data</h3>
+                            <p>My historical <code>events.csv</code> file is approximately 4 GB. Reading and processing that file every time I want to train the model would be wasteful. I process the events and save the calculated minute summaries in <code>minute_features.csv</code>.</p>
+                            <p>The incremental cache implementation processes events without keeping the entire historical dataset in memory. This allows me to change the training procedure without repeatedly downloading and processing gigabytes of market data.</p>
+                        </div>
+                        <div class="sub">
+                            <h3>What Squirrel deploys</h3>
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>File</th>
+                                            <th>Responsibility</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>app.py</code></td>
+                                            <td>FastAPI routes and static site</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>market_data.py</code></td>
+                                            <td>Alpaca REST requests</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>model_adapter.py</code></td>
+                                            <td>Completed-minute selection and feature construction</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>frozen_model.py</code></td>
+                                            <td>NumPy forward pass using exported weights</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>model_a_source/</code></td>
+                                            <td>Original feature calculations and exported parameters</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-feature-engineering">
+                            <span>← Previous</span>
+                            <strong>Feature engineering</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-training-data">
+                            <span>Next →</span>
+                            <strong>Creating the training data</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Creating the training data -->
+                <section class="research-chapter" id="chapter-training-data" tabindex="-1" aria-label="Creating the training data">
+                    <article class="card" id="training-data">
+                        <h2>How I created the training data</h2>
+                        <div class="split">
+                            <div>
+                                <p>Model A uses supervised learning. That means I need examples containing both the input data and the correct answer.</p>
+                                <div class="equation">y = 1 if M<sub>t+5</sub> &gt; M<sub>t</sub>; otherwise 0</div>
+                                <p>I classify unchanged prices as DOWN in this particular experiment. During training, I know what happened five minutes later because I'm working with historical data.</p>
+                                <div class="note">Data leakage: future information must never enter my model inputs.</div>
+                                <p>During live prediction, I don't know what will happen. That is what the model is trying to estimate.</p>
+                            </div>
+                            <div>
+                                <div class="visual">
+                                    <h3>Constructing a training example</h3>
+                                    <svg aria-label="Constructing a training example" role="img" viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+                                        <rect fill="#16181d" height="54" rx="6" stroke="#33353e" width="44" x="8" y="12"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="16" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="32" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="16" y="39"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="32" y="39"></rect>
+                                        <text style="font-size:10px" text-anchor="middle" x="30" y="81">9:56</text>
+                                        <rect fill="#16181d" height="54" rx="6" stroke="#33353e" width="44" x="58" y="12"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="66" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="82" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="66" y="39"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="82" y="39"></rect>
+                                        <text style="font-size:10px" text-anchor="middle" x="80" y="81">9:57</text>
+                                        <rect fill="#16181d" height="54" rx="6" stroke="#33353e" width="44" x="108" y="12"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="116" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="132" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="116" y="39"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="132" y="39"></rect>
+                                        <text style="font-size:10px" text-anchor="middle" x="130" y="81">9:58</text>
+                                        <rect fill="#16181d" height="54" rx="6" stroke="#33353e" width="44" x="158" y="12"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="166" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="182" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="166" y="39"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="182" y="39"></rect>
+                                        <text style="font-size:10px" text-anchor="middle" x="180" y="81">9:59</text>
+                                        <rect fill="#16181d" height="54" rx="6" stroke="#33353e" width="44" x="208" y="12"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="216" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="232" y="21"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="216" y="39"></rect>
+                                        <rect fill="#646976" height="12" rx="2" stroke="#646976" width="12" x="232" y="39"></rect>
+                                        <text style="font-size:10px" text-anchor="middle" x="230" y="81">10:00</text>
+                                        <line stroke="#757985" stroke-dasharray="4 4" stroke-width="1" x1="253" x2="344" y1="39" y2="39"></line>
+                                        <rect fill="#14251e" height="54" rx="6" stroke="#45785b" width="65" x="345" y="12"></rect>
+                                        <text style="fill:#77d99e" text-anchor="middle" x="377" y="43">UP</text>
+                                        <text text-anchor="middle" x="377" y="81">10:05</text>
+                                        <text text-anchor="middle" x="130" y="106">X: 20 model inputs</text>
+                                        <text text-anchor="middle" x="377" y="106">y: Label</text>
+                                    </svg>
+                                    <div class="table-scroll">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col"></th>
+                                                    <th scope="col"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>10:00 midpoint</td>
+                                                    <td>$650.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>10:05 midpoint</td>
+                                                    <td>$650.25</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Correct training label</td>
+                                                    <td><span class="green">1 / UP</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub">
+                            <h3>Data leakage</h3>
+                            <p>Imagine that I am predicting at 10:00 AM but accidentally include a quote from 10:01 AM in my input. The model now has information that I would not have possessed when making a real prediction. That is data leakage.</p>
+                            <p>I use trailing windows, enforce exact timestamps, separate trading sessions and keep future prices restricted to the target. The cache loader also distinguishes input rows from rows used only to establish future outcomes. This is why I wrote separate timestamp alignment and label auditing scripts.</p>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-system-design">
+                            <span>← Previous</span>
+                            <strong>How I designed the system</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-neural-network">
+                            <span>Next →</span>
+                            <strong>Machine learning model</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Machine learning model -->
+                <section class="research-chapter" id="chapter-neural-network" tabindex="-1" aria-label="Machine learning model">
+                            <article class="card" id="neural-network">
+                                <h2>What machine learning model did I use?</h2>
+                                <div class="split">
+                                    <div>
+                                        <p>I use a multilayer perceptron, commonly called an MLP. An MLP is a feedforward neural network. It receives numerical inputs, performs mathematical operations using learned weights and returns an output.</p>
+                                        <pre>class FixedMLP(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.fc1 = nn.Linear(20, 8)
+        self.fc2 = nn.Linear(8, 1)
+
+    def forward(self, x):
+        x = torch.tanh(self.fc1(x))
+        return torch.sigmoid(self.fc2(x))</pre>
+                                        <p>The weights determine how the inputs contribute to the result.</p>
+                                        <p>The original training implementation also handles reproducible weight initialization and prediction methods. Squirrel runs the same learned weights with NumPy.</p>
+                                        <h3>What does a neuron actually do?</h3>
+                                        <p>A neuron takes several inputs, multiplies each by a weight, adds the results and adds a bias.</p>
+                                        <div class="equation">z = w₁x₁ + w₂x₂ + … + w₂₀x₂₀ + b</div>
+                                        <p>The model might learn that recent buying pressure matters more than buying pressure four minutes ago. It might also learn that buying pressure behaves differently when the spread is unusually wide. I don't manually program those relationships. The model attempts to learn them during training.</p>
+                                        <h3>Why Tanh?</h3>
+                                        <p>Tanh introduces nonlinearity into the network. Without nonlinear activation functions, combining multiple linear layers would still produce a linear transformation. Tanh allows my small neural network to represent more complicated relationships.</p>
+                                    </div>
+                                    <div>
+                                        <div class="visual">
+                                            <h3>Neural network architecture</h3>
+                                            <svg aria-label="Neural network architecture" role="img" viewBox="0 0 420 330" xmlns="http://www.w3.org/2000/svg">
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="30" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="43" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="56" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="69" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="82" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="95" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="108" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="121" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="134" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="147" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="160" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="173" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="186" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="199" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="212" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="225" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="238" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="251" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="264" y2="273"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="49"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="81"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="113"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="145"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="177"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="209"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="241"></line>
+                                                <line stroke="#23262e" stroke-width="1" x1="58" x2="210" y1="277" y2="273"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="49" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="81" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="113" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="145" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="177" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="209" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="241" y2="160"></line>
+                                                <line stroke="#4a4d58" stroke-width="1" x1="210" x2="363" y1="273" y2="160"></line>
+                                                <circle cx="58" cy="30" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="43" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="56" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="69" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="82" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="95" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="108" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="121" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="134" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="147" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="160" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="173" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="186" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="199" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="212" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="225" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="238" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="251" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="264" fill="#7d818e" r="4"></circle>
+                                                <circle cx="58" cy="277" fill="#7d818e" r="4"></circle>
+                                                <circle cx="210" cy="49" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="81" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="113" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="145" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="177" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="209" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="241" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="210" cy="273" fill="#20232b" r="8" stroke="#6e737f"></circle>
+                                                <circle cx="363" cy="160" fill="#20232b" r="16" stroke="#a6a9b3"></circle>
+                                                <text text-anchor="middle" x="363" y="164">P</text>
+                                                <text text-anchor="middle" x="58" y="15">Input layer</text>
+                                                <text text-anchor="middle" x="210" y="15">Hidden layer</text>
+                                                <text text-anchor="middle" x="363" y="15">Output</text>
+                                                <text text-anchor="middle" x="58" y="302">20 inputs</text>
+                                                <text text-anchor="middle" x="210" y="302">8 neurons</text>
+                                                <text text-anchor="middle" x="363" y="302">1 neuron</text>
+                                                <text style="fill:#777b85;font-size:10px" text-anchor="middle" x="58" y="319">5 × 4 features</text>
+                                                <text style="fill:#777b85;font-size:10px" text-anchor="middle" x="210" y="319">Tanh</text>
+                                                <text style="fill:#777b85;font-size:10px" text-anchor="middle" x="363" y="319">Sigmoid</text>
+                                            </svg>
+                                            <div class="stats">
+                                                <div class="stat"><small>Trainable parameters</small><strong>177</strong></div>
+                                                <div class="stat"><small>Hidden layers</small><strong>1</strong></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="sub" id="sigmoid">
+                                    <h3>Why sigmoid?</h3>
+                                    <div class="split">
+                                        <div>
+                                            <p>The output neuron initially produces an unrestricted number. Sigmoid converts that number into a value between zero and one.</p>
+                                            <div class="equation">σ(z) = 1 / (1 + e<sup>−z</sup>)</div>
+                                            <p>A sigmoid output of 90% does not automatically mean that the model is correct 90% of the time. I would need to test its probability calibration before making that claim.</p>
+                                        </div>
+                                        <div>
+                                            <div class="visual">
+                                                <h3>How sigmoid produces a probability</h3>
+                                                <svg aria-label="How sigmoid produces a probability" role="img" viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
+                                                    <line stroke="#272a32" stroke-width="1" x1="35" x2="402" y1="153" y2="153"></line>
+                                                    <text style="font-size:9px" text-anchor="end" x="29" y="157">0%</text>
+                                                    <line stroke="#272a32" stroke-width="1" x1="35" x2="402" y1="121.0" y2="121.0"></line>
+                                                    <text style="font-size:9px" text-anchor="end" x="29" y="125.0">25%</text>
+                                                    <line stroke="#272a32" stroke-width="1" x1="35" x2="402" y1="89.0" y2="89.0"></line>
+                                                    <text style="font-size:9px" text-anchor="end" x="29" y="93.0">50%</text>
+                                                    <line stroke="#272a32" stroke-width="1" x1="35" x2="402" y1="57.0" y2="57.0"></line>
+                                                    <text style="font-size:9px" text-anchor="end" x="29" y="61.0">75%</text>
+                                                    <line stroke="#272a32" stroke-width="1" x1="35" x2="402" y1="25" y2="25"></line>
+                                                    <text style="font-size:9px" text-anchor="end" x="29" y="29">100%</text>
+                                                    <line stroke="#454952" stroke-dasharray="4 4" stroke-width="1" x1="218.5" x2="218.5" y1="25" y2="153"></line>
+                                                    <path d="M35.00 152.68 L38.06 152.65 L41.12 152.61 L44.17 152.57 L47.23 152.53 L50.29 152.48 L53.35 152.42 L56.41 152.36 L59.47 152.30 L62.53 152.22 L65.58 152.14 L68.64 152.05 L71.70 151.96 L74.76 151.85 L77.82 151.73 L80.88 151.59 L83.93 151.45 L86.99 151.29 L90.05 151.11 L93.11 150.91 L96.17 150.70 L99.23 150.46 L102.28 150.20 L105.34 149.91 L108.40 149.60 L111.46 149.25 L114.52 148.87 L117.58 148.45 L120.63 147.99 L123.69 147.48 L126.75 146.93 L129.81 146.32 L132.87 145.66 L135.93 144.94 L138.98 144.15 L142.04 143.29 L145.10 142.35 L148.16 141.34 L151.22 140.23 L154.28 139.04 L157.33 137.74 L160.39 136.35 L163.45 134.84 L166.51 133.23 L169.57 131.50 L172.62 129.65 L175.68 127.68 L178.74 125.59 L181.80 123.37 L184.86 121.03 L187.92 118.58 L190.98 116.00 L194.03 113.32 L197.09 110.53 L200.15 107.64 L203.21 104.67 L206.27 101.63 L209.33 98.53 L212.38 95.38 L215.44 92.20 L218.50 89.00 L221.56 85.80 L224.62 82.62 L227.68 79.47 L230.73 76.37 L233.79 73.33 L236.85 70.36 L239.91 67.47 L242.97 64.68 L246.03 62.00 L249.08 59.42 L252.14 56.97 L255.20 54.63 L258.26 52.41 L261.32 50.32 L264.38 48.35 L267.43 46.50 L270.49 44.77 L273.55 43.16 L276.61 41.65 L279.67 40.26 L282.72 38.96 L285.78 37.77 L288.84 36.66 L291.90 35.65 L294.96 34.71 L298.02 33.85 L301.08 33.06 L304.13 32.34 L307.19 31.68 L310.25 31.07 L313.31 30.52 L316.37 30.01 L319.43 29.55 L322.48 29.13 L325.54 28.75 L328.60 28.40 L331.66 28.09 L334.72 27.80 L337.78 27.54 L340.83 27.30 L343.89 27.09 L346.95 26.89 L350.01 26.71 L353.07 26.55 L356.12 26.41 L359.18 26.27 L362.24 26.15 L365.30 26.04 L368.36 25.95 L371.42 25.86 L374.48 25.78 L377.53 25.70 L380.59 25.64 L383.65 25.58 L386.71 25.52 L389.77 25.47 L392.83 25.43 L395.88 25.39 L398.94 25.35 L402.00 25.32" fill="none" stroke="#aab3c8" stroke-width="2"></path>
+                                                    <line id="sigline" stroke="#979faf" stroke-dasharray="4 3" x1="241" x2="241" y1="66" y2="153"></line>
+                                                    <circle cx="241" cy="66" fill="#dde2ed" id="sigpoint" r="5"></circle>
+                                                    <text style="font-size:10px" text-anchor="middle" x="35.0" y="172">-6</text>
+                                                    <text style="font-size:10px" text-anchor="middle" x="126.75" y="172">-3</text>
+                                                    <text style="font-size:10px" text-anchor="middle" x="218.5" y="172">0</text>
+                                                    <text style="font-size:10px" text-anchor="middle" x="310.25" y="172">3</text>
+                                                    <text style="font-size:10px" text-anchor="middle" x="402.0" y="172">6</text>
+                                                </svg>
+                                                <div class="row">Output before sigmoid <b id="logitval">0.75</b></div>
+                                                <input aria-label="Output before sigmoid" id="logit" max="6" min="-6" step="0.05" type="range" value="0.75"/>
+                                                <div class="stats">
+                                                    <div class="stat"><small>Probability of UP</small><strong><span aria-live="polite" id="sigprob">67.92%</span></strong></div>
+                                                    <div class="stat"><small>Predicted direction</small><strong><span class="green" id="sigdir">UP</span></strong></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-training-data">
+                            <span>← Previous</span>
+                            <strong>Creating the training data</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-training">
+                            <span>Next →</span>
+                            <strong>How I trained Model A</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How I trained Model A -->
+                <section class="research-chapter" id="chapter-training" tabindex="-1" aria-label="How I trained Model A">
+                    <article class="card" id="training">
+                        <h2>How did I train Model A?</h2>
+                        <div class="split">
+                            <div>
+                                <h3>Step 1. Collect historical data</h3>
+                                <p>My initial experiment used SPY trading sessions in August 2026. I restricted the input data to 9:35 AM through noon Eastern Time.</p>
+                                <p>I split the data chronologically because financial data has a natural time ordering.</p>
+                                <h3>Step 2. Normalize the inputs</h3>
+                                <p>I use scikit-learn's StandardScaler. The mean and standard deviation come exclusively from the training dataset.</p>
+                                <div class="equation">x<sub>scaled</sub> = (x − μ) / σ</div>
+                                <p>The corrected dataset also retained the additional five minutes needed to establish the final prediction targets. Randomly splitting overlapping observations could give misleading results.</p>
+                                <div class="table-scroll">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Feature</th>
+                                                <th scope="col">Example value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Queue imbalance</td>
+                                                <td>0.60</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Volume imbalance</td>
+                                                <td>0.83</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Relative spread</td>
+                                                <td>0.00003</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Midpoint return</td>
+                                                <td>0.0002</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p>These numbers have very different magnitudes. I save the training statistics in <code>scaler.json</code>. Whenever I make a prediction, I reuse the same scaler instead of fitting a new one.</p>
+                            </div>
+                            <div>
+                                <div class="visual">
+                                    <h3>Historical training sessions</h3>
+                                    <div class="pillless">
+                                        <div class="day"><small>Aug</small><b>18</b></div>
+                                        <div class="day"><small>Aug</small><b>19</b></div>
+                                        <div class="day"><small>Aug</small><b>20</b></div>
+                                        <div class="day"><small>Aug</small><b>21</b></div>
+                                        <div class="day val"><small>Aug</small><b>24</b></div>
+                                        <div class="day demo"><small>Aug</small><b>25</b></div>
+                                    </div>
+                                    <div class="tiny">Training: Aug 18–21 · Validation: Aug 24 · Demo: Aug 25</div>
+                                    <div class="stats">
+                                        <div class="stat"><small>Training</small><strong>568</strong></div>
+                                        <div class="stat"><small>Validation</small><strong>142</strong></div>
+                                        <div class="stat"><small>Demo</small><strong>142</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="loss-and-optimizer">
+                            <h3>Calculate the error and update the weights</h3>
+                            <div class="split">
+                                <div>
+                                    <p>I use binary cross-entropy loss to penalize incorrect predictions, particularly when the model assigns them a high probability.</p>
+                                    <div class="equation">L = −[y log(p) + (1−y) log(1−p)]</div>
+                                    <div class="table-scroll">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Parameter</th>
+                                                    <th scope="col">Value</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Optimizer</td>
+                                                    <td>Adam</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Learning rate</td>
+                                                    <td>0.01</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Batch size</td>
+                                                    <td>32</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Maximum epochs</td>
+                                                    <td>100</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Early stopping patience</td>
+                                                    <td>10 epochs</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Random seed</td>
+                                                    <td>42</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p>Initially, the neural network does not know how to predict SPY. Its weights start with Xavier initialization and a fixed random seed. Suppose it predicts a 70% probability of UP, but SPY actually goes DOWN. Binary cross-entropy penalizes that error.</p>
+                                    <p>I use backpropagation to calculate how each weight contributed to the error. The Adam optimizer then adjusts the weights to reduce that error.</p>
+                                    <p>An epoch is one complete pass through the training dataset. Early stopping is intended to prevent unnecessary training once validation loss stops improving.</p>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>Training loop</h3>
+                                        <svg aria-label="Training loop" role="img" viewBox="0 0 420 195" xmlns="http://www.w3.org/2000/svg">
+                                            <rect fill="#16181d" height="28" rx="6" stroke="#33353e" width="300" x="35" y="6"></rect>
+                                            <text text-anchor="middle" x="185.0" y="24.0">Historical training example</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="185" x2="185" y1="34" y2="45"></line>
+                                            <circle cx="185" cy="45" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="28" rx="6" stroke="#33353e" width="300" x="35" y="45"></rect>
+                                            <text text-anchor="middle" x="185.0" y="63.0">Neural network prediction</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="185" x2="185" y1="73" y2="84"></line>
+                                            <circle cx="185" cy="84" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="28" rx="6" stroke="#33353e" width="300" x="35" y="84"></rect>
+                                            <text text-anchor="middle" x="185.0" y="102.0">Binary cross-entropy loss</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="185" x2="185" y1="112" y2="123"></line>
+                                            <circle cx="185" cy="123" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="28" rx="6" stroke="#33353e" width="300" x="35" y="123"></rect>
+                                            <text text-anchor="middle" x="185.0" y="141.0">Backpropagation</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="185" x2="185" y1="151" y2="162"></line>
+                                            <circle cx="185" cy="162" fill="#737782" r="2"></circle>
+                                            <rect fill="#16181d" height="28" rx="6" stroke="#33353e" width="300" x="35" y="162"></rect>
+                                            <text text-anchor="middle" x="185.0" y="180.0">Adam updates the weights</text>
+                                            <line stroke="#50535e" stroke-width="1" x1="335" x2="384" y1="176" y2="176"></line>
+                                            <line stroke="#50535e" stroke-width="1" x1="384" x2="384" y1="176" y2="59"></line>
+                                            <line stroke="#50535e" stroke-width="1" x1="384" x2="335" y1="59" y2="59"></line>
+                                            <circle cx="335" cy="59" fill="#737782" r="2"></circle>
+                                            <text style="font-size:9px" text-anchor="start" x="390" y="116">Repeat</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="artifacts">
+                            <h3>Save the trained model</h3>
+                            <div class="split equal">
+                                <div>
+                                    <div class="visual">
+                                        <h3>model.pt</h3>
+                                        <p>The learned neural network weights and model configuration.</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>scaler.json</h3>
+                                        <p>The statistics required to normalize new inputs.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>These are the original training artifacts. In Squirrel, I export the weights to weights.json and deploy them alongside scaler.json for NumPy inference. I can transfer them to another computer and make predictions without transferring the original 4 GB dataset or training again.</p>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-neural-network">
+                            <span>← Previous</span>
+                            <strong>Machine learning model</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-testing">
+                            <span>Next →</span>
+                            <strong>How I tested the system</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How I tested the system -->
+                <section class="research-chapter" id="chapter-testing" tabindex="-1" aria-label="How I tested the system">
+                            <article class="card" id="testing">
+                                <h2>How did I test the system?</h2>
+                                <div class="split">
+                                    <div>
+                                        <p>Does my software work correctly? And does my model actually predict the market? A model can pass every software test and still have terrible predictive performance.</p>
+                                        <pre>python -m pytest tests/ -v</pre>
+                                        <p>Historical replay means pretending that I am at a particular moment in the past.</p>
+                                        <p>The repository contains a <code>tests/</code> directory and separate auditing scripts for timestamp alignment, target lookup and cache verification.</p>
+                                        <p>For example, on August 25, 2026, at 9:55 AM, I construct the prediction using information available at that time, then compare it against what actually happened at 10:00 AM.</p>
+                                        <pre>python3 replay_model_a.py \
+    --symbol SPY \
+    --date 2026-08-25 \
+    --decision-time 09:55 \
+    --timezone America/New_York</pre>
+                                        <p>I can use this approach to study historical decisions. Testing an entire trading strategy would also require simulated executions, costs and position management.</p>
+                                    </div>
+                                    <div>
+                                        <div class="visual">
+                                            <h3>Software testing</h3>
+                                            <div class="table-scroll">
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col">Test</th>
+                                                            <th scope="col">What I verify</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>Features</td>
+                                                            <td>Calculations are correct</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Trade signing</td>
+                                                            <td>Causal information only</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Sequences</td>
+                                                            <td>Five observations, 20 inputs</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Leakage</td>
+                                                            <td>No future data in inputs</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Labels</td>
+                                                            <td>Exactly five minutes ahead</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Normalization</td>
+                                                            <td>Training data only</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Integration</td>
+                                                            <td>Complete pipeline works</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Reproducibility</td>
+                                                            <td>Identical inputs, identical predictions</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="sub" id="walk-forward">
+                                    <h3>Walk-forward testing</h3>
+                                    <div class="split">
+                                        <div>
+                                            <p>Train on an earlier period, test on a later period, move forward and repeat.</p>
+                                            <p>This helps me determine whether the model works consistently across different market conditions or whether it was simply lucky during one particular week.</p>
+                                            <p>This diagram illustrates an extended testing design rather than a completed experiment.</p>
+                                        </div>
+                                        <div>
+                                            <div class="visual">
+                                                <h3>Walk-forward validation</h3>
+                                                <svg aria-label="Walk-forward validation" role="img" viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg">
+                                                    <text text-anchor="start" x="5" y="30">Fold 1</text>
+                                                    <rect fill="#575f70" height="21" rx="3" stroke="#575f70" width="130" x="54" y="15"></rect>
+                                                    <rect fill="#94805f" height="21" rx="3" stroke="#94805f" width="33" x="187" y="15"></rect>
+                                                    <rect fill="#444750" height="21" rx="3" stroke="#444750" width="27" x="223" y="15"></rect>
+                                                    <text text-anchor="start" x="5" y="61">Fold 2</text>
+                                                    <rect fill="#575f70" height="21" rx="3" stroke="#575f70" width="130" x="96" y="46"></rect>
+                                                    <rect fill="#94805f" height="21" rx="3" stroke="#94805f" width="33" x="229" y="46"></rect>
+                                                    <rect fill="#444750" height="21" rx="3" stroke="#444750" width="27" x="265" y="46"></rect>
+                                                    <text text-anchor="start" x="5" y="92">Fold 3</text>
+                                                    <rect fill="#575f70" height="21" rx="3" stroke="#575f70" width="130" x="138" y="77"></rect>
+                                                    <rect fill="#94805f" height="21" rx="3" stroke="#94805f" width="33" x="271" y="77"></rect>
+                                                    <rect fill="#444750" height="21" rx="3" stroke="#444750" width="27" x="307" y="77"></rect>
+                                                    <text text-anchor="start" x="5" y="123">Fold 4</text>
+                                                    <rect fill="#575f70" height="21" rx="3" stroke="#575f70" width="130" x="180" y="108"></rect>
+                                                    <rect fill="#94805f" height="21" rx="3" stroke="#94805f" width="33" x="313" y="108"></rect>
+                                                    <rect fill="#444750" height="21" rx="3" stroke="#444750" width="27" x="349" y="108"></rect>
+                                                    <line stroke="#50535e" stroke-width="1" x1="54" x2="406" y1="145" y2="145"></line>
+                                                    <text style="fill:#777b85" text-anchor="middle" x="230" y="162">Time →</text>
+                                                </svg>
+                                                <div class="tiny">Gray-blue: train · Tan: validate · Dark gray: test</div>
+                                                <div class="caption">Illustrative testing design, not the existing experiment.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-training">
+                            <span>← Previous</span>
+                            <strong>How I trained Model A</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-results">
+                            <span>Next →</span>
+                            <strong>Actual results</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Actual results -->
+                <section class="research-chapter" id="chapter-results" tabindex="-1" aria-label="Actual results">
+                    <article class="card" id="results">
+                        <h2>What were my actual results?</h2>
+                        <div class="split">
+                            <div>
+                                <p>The majority baseline chooses whichever direction occurred most frequently in the training data and predicts that direction every time.</p>
+                                <p>With 142 validation observations, my reported improvement represents approximately three additional correct predictions.</p>
+                                <p>That is nowhere near enough evidence to establish a trading advantage, especially because consecutive five-minute prediction windows overlap.</p>
+                            </div>
+                            <div>
+                                <div class="visual">
+                                    <h3>Corrected historical experiment</h3>
+                                    <div class="stats">
+                                        <div class="stat"><small>Model A validation accuracy</small><strong>49.30%</strong></div>
+                                        <div class="stat"><small>Training-majority baseline</small><strong>47.18%</strong></div>
+                                    </div>
+                                    <div class="row"><span>Model A</span><b>49.30%</b></div>
+                                    <div class="meter"><i style="width:49.3%"></i></div>
+                                    <div class="row"><span>Majority-class baseline</span><b>47.18%</b></div>
+                                    <div class="meter"><i style="width:47.18%"></i></div>
+                                    <div class="row"><span>Fair coin, expected accuracy</span><b>50.00%</b></div>
+                                    <div class="meter"><i style="width:50%"></i></div>
+                                    <div class="caption">Improvement over training-majority baseline: 2.12 percentage points.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub" id="metrics">
+                            <h3>How to interpret the results</h3>
+                            <div class="split equal">
+                                <div>
+                                    <div class="visual">
+                                        <h3>August 25, 2026</h3>
+                                        <div class="table-scroll">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Parameter</th>
+                                                        <th scope="col">Result</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Instrument</td>
+                                                        <td>SPY</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Decision time</td>
+                                                        <td>9:55 AM ET</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Target time</td>
+                                                        <td>10:00 AM ET</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Probability of UP</td>
+                                                        <td>39.59%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Probability of DOWN</td>
+                                                        <td>60.41%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Prediction</td>
+                                                        <td>DOWN</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Actual direction</td>
+                                                        <td>DOWN</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="visual">
+                                        <h3>How to interpret the results</h3>
+                                        <div class="table-scroll">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Metric</th>
+                                                        <th scope="col">Question</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Precision</td>
+                                                        <td>How often is a prediction correct?</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Recall</td>
+                                                        <td>How many movements do I identify?</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>ROC-AUC</td>
+                                                        <td>Can it distinguish UP and DOWN?</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Log loss</td>
+                                                        <td>Quality of probabilities</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Brier score</td>
+                                                        <td>Probability error</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Calibration</td>
+                                                        <td>Do probabilities match outcomes?</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Net P&amp;L</td>
+                                                        <td>Returns after costs</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Maximum drawdown</td>
+                                                        <td>Potential loss</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>The model got that particular prediction right. But I had already examined that date during development, so it is a demonstration rather than an untouched test.</p>
+                            <p>These figures are from the recorded corrected historical experiment. They are not a new independent evaluation of the deployed model.</p>
+                        </div>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-testing">
+                            <span>← Previous</span>
+                            <strong>How I tested the system</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-live-prediction">
+                            <span>Next →</span>
+                            <strong>How Squirrel makes a prediction</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How Squirrel makes a prediction -->
+                <section class="research-chapter" id="chapter-live-prediction" tabindex="-1" aria-label="How Squirrel makes a prediction">
+                                <article class="card" id="live-prediction">
+                                    <h2>How does Squirrel make a live prediction?</h2>
+                                    <div class="split">
+                                        <div>
+                                            <p>When you enter SPY into the Squirrel website, the backend uses Alpaca REST requests to retrieve recent quotes and trades.</p>
+                                            <pre>predict_live(symbol, MODEL)</pre>
+                                            <p>It finds a usable completed minute, retrieves the preceding market data, calculates the features, loads the frozen model and runs a prediction.</p>
+                                            <pre>{
+    "symbol": "SPY",
+    "direction": "UP",
+    "confidence": 0.68,
+    "as_of": "2026-08-25T13:55:00+00:00"
+}</pre>
+                                            <p>This is an example response, not a live prediction. JavaScript receives the response and updates the prediction card. The neural network does not learn from this request. It uses the weights that I previously trained and saved.</p>
+                                            <p>The existing implementation uses REST requests and does not require a continuously running WebSocket connection. The Alpaca credentials must remain on the backend. They should never be accessible through frontend JavaScript.</p>
+                                        </div>
+                                        <div>
+                                            <div class="visual">
+                                                <h3>Live prediction sequence</h3>
+                                                <svg aria-label="Live prediction sequence" role="img" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="96" x="2" y="5"></rect>
+                                                    <text text-anchor="middle" x="50.0" y="24.0">Browser</text>
+                                                    <line stroke="#383b44" stroke-dasharray="4 4" stroke-width="1" x1="50" x2="50" y1="35" y2="291"></line>
+                                                    <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="96" x="162" y="5"></rect>
+                                                    <text text-anchor="middle" x="210.0" y="24.0">Python API</text>
+                                                    <line stroke="#383b44" stroke-dasharray="4 4" stroke-width="1" x1="210" x2="210" y1="35" y2="291"></line>
+                                                    <rect fill="#16181d" height="30" rx="6" stroke="#33353e" width="96" x="322" y="5"></rect>
+                                                    <text text-anchor="middle" x="370.0" y="24.0">Alpaca</text>
+                                                    <line stroke="#383b44" stroke-dasharray="4 4" stroke-width="1" x1="370" x2="370" y1="35" y2="291"></line>
+                                                    <line stroke="#50535e" stroke-width="1" x1="50" x2="210" y1="63" y2="63"></line>
+                                                    <circle cx="210" cy="63" fill="#737782" r="2"></circle>
+                                                    <text style="font-size:10px" text-anchor="middle" x="130.0" y="55">POST /api/predict</text>
+                                                    <line stroke="#50535e" stroke-width="1" x1="210" x2="370" y1="105" y2="105"></line>
+                                                    <circle cx="370" cy="105" fill="#737782" r="2"></circle>
+                                                    <text style="font-size:10px" text-anchor="middle" x="290.0" y="97">Get quotes + trades</text>
+                                                    <line stroke="#50535e" stroke-width="1" x1="370" x2="210" y1="146" y2="146"></line>
+                                                    <circle cx="210" cy="146" fill="#737782" r="2"></circle>
+                                                    <text style="font-size:10px" text-anchor="middle" x="290.0" y="138">Market events</text>
+                                                    <line stroke="#50535e" stroke-width="1" x1="210" x2="50" y1="272" y2="272"></line>
+                                                    <circle cx="50" cy="272" fill="#737782" r="2"></circle>
+                                                    <text style="font-size:10px" text-anchor="middle" x="130.0" y="264">Direction + probability</text>
+                                                    <rect fill="#16181d" height="82" rx="6" stroke="#33353e" width="138" x="141" y="163"></rect>
+                                                    <text text-anchor="middle" x="210" y="180">Calculate features</text>
+                                                    <text text-anchor="middle" x="210" y="197">Build 20 inputs</text>
+                                                    <text text-anchor="middle" x="210" y="214">Apply saved scaler</text>
+                                                    <text text-anchor="middle" x="210" y="231">Run frozen MLP</text>
+                                                </svg>
+                                                <div class="caption">The neural network uses the weights that I previously trained and saved.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-results">
+                            <span>← Previous</span>
+                            <strong>Actual results</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-decisions">
+                            <span>Next →</span>
+                            <strong>How I make decisions</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- How I make decisions -->
+                <section class="research-chapter" id="chapter-decisions" tabindex="-1" aria-label="How I make decisions">
+                                <article class="card" id="decisions">
+                                    <h2>How do I make decisions?</h2>
+                                    <div class="split">
+                                        <div>
+                                            <h3>The model's decision</h3>
+                                            <p>My current classification logic is extremely simple.</p>
+                                            <pre>if p_up &gt;= 0.50:
+    direction = "UP"
+else:
+    direction = "DOWN"</pre>
+                                            <p>A probability of 50.01% produces an UP prediction, even though the model is almost completely undecided.</p>
+                                            <p>Model A currently predicts direction. It does not select, purchase or sell options.</p>
+                                            <p>This is acceptable for a binary classification experiment, but it would be a poor standalone trading rule.</p>
+                                        </div>
+                                        <div>
+                                            <div class="visual">
+                                                <h3>Model A decision simulator</h3>
+                                                <div class="row">Predicted probability of UP <b id="pval">68%</b></div>
+                                                <input aria-label="Predicted probability of UP" id="p" max="100" min="0" type="range" value="68"/>
+                                                <div class="row"><span>0%</span><span>50%</span><span>100%</span></div>
+                                                <div class="bar">
+                                                    <div class="buy" id="pb" style="width:68%"></div>
+                                                    <div class="sell" style="flex:1"></div>
+                                                </div>
+                                                <div class="stats">
+                                                    <div class="stat"><small>UP probability</small><strong><span class="green" id="up">68%</span></strong></div>
+                                                    <div class="stat"><small>DOWN probability</small><strong><span class="red" id="down">32%</span></strong></div>
+                                                </div>
+                                                <div class="stats" style="justify-content:space-between;align-items:center"><span>Model decision</span><strong aria-live="polite" class="green" id="decision" style="font-size:32px;font-weight:550">UP</strong></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="sub" id="trading-decisions">
+                                        <h3>The trading decision</h3>
+                                        <p>Even a correct prediction of SPY's direction can result in a losing options trade. A separate decision system would need to consider the model's reliability, expected price movement, option premium, bid-ask spread, implied volatility, delta, theta, execution costs and position risk.</p>
+                                        <p>My original idea was to investigate whether Model A could help evaluate short-term SPY calls and puts. Model A itself does not make trading decisions.</p>
+                                    </div>
+                                </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-live-prediction">
+                            <span>← Previous</span>
+                            <strong>How Squirrel makes a prediction</strong>
+                        </a>
+                        <a class="chapter-next" href="#chapter-engineering-decisions">
+                            <span>Next →</span>
+                            <strong>Research &amp; engineering decisions</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <!-- Research and engineering decisions -->
+                <section class="research-chapter" id="chapter-engineering-decisions" tabindex="-1" aria-label="Research &amp; engineering decisions">
+                    <article class="card" id="engineering-decisions">
+                        <h2>How do I make research and engineering decisions?</h2>
+                        <p>My choices should follow the question I am trying to answer, rather than my interest in using a particular machine learning algorithm.</p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Decision</th>
+                                        <th scope="col">Reasoning</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Why SPY?</td>
+                                        <td>A liquid, heavily traded instrument for a controlled initial experiment</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why Alpaca?</td>
+                                        <td>Accessible historical and recent market data</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why IEX?</td>
+                                        <td>Lower initial research costs</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why microstructure?</td>
+                                        <td>Study the activity underlying price changes</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why four features?</td>
+                                        <td>Limit complexity and study interpretable signals</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why five minutes?</td>
+                                        <td>Match the original short-term prediction use case</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why an MLP?</td>
+                                        <td>Test nonlinear relationships with a small model</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why 177 parameters?</td>
+                                        <td>Limit complexity given the small dataset</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why chronological validation?</td>
+                                        <td>Simulate information at a real decision time</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why cache data?</td>
+                                        <td>Avoid repeatedly processing gigabytes of events</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why freeze the model?</td>
+                                        <td>Reproducible predictions without retraining</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Why separate Squirrel?</td>
+                                        <td>Keep the research engine independent of the user interface</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>The engineering milestone did not depend on obtaining high accuracy. A correctly implemented experiment with poor results is still useful research.</p>
+                    </article>
+                    <nav class="chapter-navigation" aria-label="Chapter navigation">
+                        <a class="chapter-previous" href="#chapter-decisions">
+                            <span>← Previous</span>
+                            <strong>How I make decisions</strong>
+                        </a>
+                    </nav>
+                </section>
+
+                <footer>Not financial advice.</footer>
+            </main>
+        </div>
+    </body>
+</html>

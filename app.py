@@ -1,4 +1,4 @@
-"""Seer: static frontend and request-scoped, read-only Model-A inference."""
+"""Squirrel: static frontend and request-scoped, read-only Model-A inference."""
 import logging
 import math
 import os
@@ -16,7 +16,7 @@ from market_data import MarketDataError
 
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / 'model_a_source'
-app = FastAPI(title='Seer', docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title='Squirrel', docs_url=None, redoc_url=None, openapi_url=None)
 
 class PredictionRequest(BaseModel):
     symbol: str = Field(max_length=12)

@@ -9,3 +9,5 @@ model-a-vercel-source/
 
 .vscode/
 *.pt
+
+!.env.example
