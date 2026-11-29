@@ -6,7 +6,7 @@ predict the direction of a stock's price over the next five minutes.
 Powered by Model A, a multilayer perceptron trained on historical
 market data obtained through the Alpaca API.
 
-[Live Link]()
+[Live Link](https://seer-web-woad.vercel.app/)
 
 <!-- Squirrel Logo -->
 
@@ -94,9 +94,6 @@ of a stock's price movement over the next five minutes.
 - [Inferring Trade Direction from Intraday Data](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x)
 
 - [DeepLOB: Deep Convolutional Neural Networks for Limit Order Books](https://arxiv.org/abs/1808.03668)
-
-
-### System Design
 
 
 ### System Design
