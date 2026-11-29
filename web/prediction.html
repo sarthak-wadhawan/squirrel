@@ -4,16 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
-    <link rel="stylesheet" href="assets/style.css?v=4">
-    <link rel="icon" type="image/png" href="assets/images/logo.png">
-    <title>Seer | Prediction</title>
+    <link rel="stylesheet" href="assets/prediction.css">
+    <link rel="icon" type="image/svg+xml" href="assets/images/squirrel-mark.svg">
+    <title>Squirrel | Prediction</title>
 </head>
 <body class="prediction-page">
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Squirrel home">
+                <img src="assets/images/squirrel-mark.svg" width="24" height="24" alt="">
+                <span>Squirrel</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="prediction.html" aria-current="page">Predict</a>
+                <a href="index.html#explore">Explore</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
     <main class="predictor-section" aria-labelledby="prediction-title">
-        <a class="home-link" href="index.html">← Home</a>
         <div class="info">
             <h1 id="prediction-title">Prediction</h1>
-            <p>Seer predicts whether a stock's price will rise or fall in the next five minutes.</p>
+            <p>Squirrel predicts whether a stock's price will rise or fall in the next five minutes.</p>
         </div>
         <div class="output" id="predictor">
             <form id="predictionForm">

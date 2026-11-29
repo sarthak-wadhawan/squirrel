@@ -1,0 +1,490 @@
+:root {
+    color-scheme: dark;
+    --background: #000;
+    --foreground: #f4f4f4;
+    --muted: #b5b5b5;
+    --gutter: clamp(24px, 7vw, 112px);
+    --header-height: 72px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    background: var(--background);
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 5px;
+}
+
+/* Header */
+
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+
+    background: rgba(10, 10, 10, 0.65);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-inner {
+    height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    max-width: 1800px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -.6px;
+    white-space: nowrap;
+}
+
+.brand img,
+.closing-brand img {
+    display: block;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 40px);
+}
+
+nav a {
+    font-size: 13px;
+    font-weight: 500;
+    color: #d4d4d4;
+}
+
+nav a:hover {
+    color: white;
+}
+
+/* Squirrel story */
+
+.story {
+    position: relative;
+}
+
+.story-stage {
+    position: relative;
+    min-height: 100svh;
+    background: #000;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.scene-viewport {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.scene-image {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: auto;
+    bottom: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.scene-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #000 0%, transparent 49%);
+    opacity: .7;
+}
+
+.stage-content {
+    position: relative;
+    min-height: inherit;
+    padding: clamp(52px, 12vh, 150px) var(--gutter) 48vh;
+    padding-top: max(
+        clamp(52px, 12vh, 150px),
+        calc(var(--header-height) + 20px)
+    );
+}
+
+.story-copy {
+    max-width: 600px;
+}
+
+.story-copy h1,
+.story-copy h2 {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -.055em;
+    line-height: 1.02;
+}
+
+.story-copy h1 {
+    font-size: clamp(50px, 6.4vw, 104px);
+}
+
+.story-copy h2 {
+    font-size: clamp(38px, 5vw, 72px);
+}
+
+.story-copy p {
+    margin: 24px 0 0;
+    color: var(--muted);
+    font-size: clamp(17px, 1.6vw, 23px);
+    line-height: 1.45;
+    letter-spacing: -.02em;
+}
+
+/* Explore button */
+
+.cta {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    color: #090909;
+    font-size: 14px;
+    font-weight: 650;
+    padding: 13px 22px;
+    border-radius: 999px;
+    min-height: 44px;
+}
+
+.cta:hover {
+    background: #d8d8d8;
+}
+
+.intro .cta {
+    margin-top: 28px;
+}
+
+/* Story details */
+
+.detail,
+.summary {
+    margin-top: 54vh;
+}
+
+.summary {
+    text-align: center;
+    max-width: none;
+    width: 100%;
+}
+
+.summary-labels {
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 8vw, 130px);
+}
+
+.summary-labels p {
+    font-size: 15px;
+    text-align: left;
+}
+
+.summary-labels strong,
+.summary-labels span {
+    display: block;
+}
+
+.summary-labels strong {
+    color: var(--foreground);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.summary-labels span {
+    margin-top: 5px;
+}
+
+.annotation {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.story-marker {
+    position: absolute;
+    top: 26%;
+    scroll-margin-top: var(--header-height);
+}
+
+/* Scroll-driven animation */
+
+.has-scroll-story .story {
+    height: 420svh;
+}
+
+/* Full viewport allows the image to pass behind the header */
+
+.has-scroll-story .story-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+}
+
+.has-scroll-story .scene-image {
+    width: 553px;
+    height: 299px;
+    top: 0;
+    bottom: auto;
+    will-change: transform;
+}
+
+.has-scroll-story .stage-content {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+}
+
+.has-scroll-story .story-copy {
+    position: absolute;
+    left: var(--gutter);
+    top: max(17%, calc(var(--header-height) + 16px));
+    margin: 0;
+    opacity: 0;
+    will-change: opacity, transform;
+}
+
+.has-scroll-story .story-copy.intro {
+    opacity: 1;
+}
+
+.has-scroll-story .story-copy.detail {
+    top: max(25%, calc(var(--header-height) + 16px));
+    max-width: 39%;
+}
+
+.has-scroll-story .story-copy.summary {
+    left: 0;
+    top: max(8%, calc(var(--header-height) + 16px));
+    padding: 0 var(--gutter);
+}
+
+.has-scroll-story .summary-labels p {
+    margin-top: 20px;
+}
+
+/* Features section */
+
+.features {
+    position: relative;
+    min-height: 64svh;
+    display: grid;
+    align-items: center;
+    padding: 80px var(--gutter) 120px;
+    scroll-margin-top: var(--header-height);
+    background: #000 url("images/squirrel-ground.webp")
+        center bottom / 100% auto no-repeat;
+}
+
+.features-inner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    gap: clamp(24px, 5vw, 80px);
+    text-align: center;
+}
+
+.features svg {
+    width: 38px;
+    height: 38px;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    margin-bottom: 18px;
+}
+
+.features h2 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    letter-spacing: -.025em;
+}
+
+.features p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 auto;
+    max-width: 230px;
+}
+
+/* Closing section */
+
+.closing {
+    min-height: 60svh;
+    display: grid;
+    place-items: center;
+    padding: 60px var(--gutter) 110px;
+    background: #000 url("images/squirrel-ground.webp")
+        center bottom / 100% auto no-repeat;
+}
+
+.closing-content {
+    display: grid;
+    justify-items: center;
+    gap: 26px;
+}
+
+.closing-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: -.05em;
+    font-weight: 650;
+}
+
+/* Mobile */
+
+@media (max-width: 680px) {
+    :root {
+        --header-height: 60px;
+        --gutter: 20px;
+    }
+
+    .header-inner {
+        gap: 10px;
+    }
+
+    .brand {
+        font-size: 17px;
+        gap: 6px;
+    }
+
+    .brand img {
+        width: 20px;
+        height: 20px;
+    }
+
+    nav {
+        gap: 14px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .story-copy h1 {
+        font-size: clamp(43px, 10vw, 62px);
+    }
+
+    .story-copy h2 {
+        font-size: clamp(36px, 8.5vw, 54px);
+    }
+
+    .story-copy p {
+        font-size: 17px;
+        margin-top: 16px;
+    }
+
+    .desktop-break {
+        display: none;
+    }
+
+    .has-scroll-story .story-copy {
+        top: calc(var(--header-height) + 20px);
+        right: var(--gutter);
+    }
+
+    .has-scroll-story .story-copy.detail {
+        top: calc(var(--header-height) + 20px);
+        max-width: none;
+    }
+
+    .has-scroll-story .story-copy.summary {
+        top: calc(var(--header-height) + 20px);
+        right: auto;
+    }
+
+    .summary-labels {
+        gap: 14px;
+        text-align: left;
+    }
+
+    .summary-labels p {
+        flex: 1;
+        font-size: 12px;
+    }
+
+    .summary-labels strong {
+        font-size: 13px;
+    }
+
+    .scene-shade {
+        background: linear-gradient(
+            180deg,
+            #000 0%,
+            #0008 20%,
+            transparent 50%
+        );
+        opacity: .82;
+    }
+
+    .features {
+        padding-top: 64px;
+        padding-bottom: 100px;
+    }
+
+    .features-inner {
+        grid-template-columns: 1fr;
+        gap: 48px;
+    }
+}
+
+@media (max-width: 350px) {
+    nav {
+        gap: 9px;
+    }
+
+    .header-inner {
+        padding-inline: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

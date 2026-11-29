@@ -1,28 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <link rel="stylesheet" href="assets/style.css?v=4">
-    <link rel="icon" type="image/png" href="assets/images/logo.png">
-    <title>Seer</title>
+    <meta name="description" content="Squirrel uses the last five minutes of market microstructure data to estimate the next five minutes of stock price direction.">
+    <title>Squirrel</title>
+    <link rel="icon" type="image/svg+xml" href="assets/images/squirrel-mark.svg">
+    <link rel="stylesheet" href="assets/squirrel.css">
+    <script src="assets/squirrel.js" defer></script>
 </head>
-<body class="home-page">
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="./" aria-label="Squirrel home">
+                <img src="assets/images/squirrel-mark.svg" width="24" height="24" alt="">
+                <span>Squirrel</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="prediction.html">Predict</a>
+                <a href="#explore">Explore</a>
+                <a href="#about">About</a>
+            </nav>
+        </div>
+    </header>
+
     <main>
-        <section class="landing" aria-labelledby="landing-title">
-            <span class="landing-wordmark" aria-hidden="true">SEER</span>
-            <div class="landing-bloom" aria-hidden="true">
-                <img class="bloom-motion" src="assets/images/bloom.png" width="400" height="400" alt="" fetchpriority="high">
+        <section class="story" id="story" aria-label="Follow the tail: how Squirrel works">
+            <div class="story-stage" id="storyStage">
+                <div class="scene-viewport" aria-hidden="true">
+                    <img class="scene-image" id="sceneImage" src="assets/images/squirrel.png" width="553" height="299" alt="" fetchpriority="high">
+                </div>
+                <div class="scene-shade" aria-hidden="true"></div>
+                <div class="stage-content">
+                    <section class="story-copy intro" data-scene="0" aria-labelledby="heroTitle">
+                        <h1 id="heroTitle">Follow the tail.</h1>
+                        <p>Use the last five minutes to<br class="desktop-break"> predict the next five minutes.</p>
+                        <a class="cta" href="prediction.html">Predict <span aria-hidden="true">→</span></a>
+                    </section>
+                    <section class="story-copy detail" data-scene="1" aria-labelledby="tailTitle">
+                        <h2 id="tailTitle">The tail is<br>recent data.</h2>
+                        <p>The last five minutes.</p>
+                    </section>
+                    <section class="story-copy detail" data-scene="2" aria-labelledby="headTitle">
+                        <h2 id="headTitle">The head is<br>the next move.</h2>
+                        <p>The next five minutes.</p>
+                    </section>
+                    <section class="story-copy summary" data-scene="3" aria-labelledby="summaryTitle">
+                        <h2 id="summaryTitle">Predict the next<br>five minutes.</h2>
+                        <div class="summary-labels">
+                            <p><strong>Tail = Recent data</strong><span>The last five minutes.</span></p>
+                            <p><strong>Head = Predicted direction</strong><span>The next five minutes.</span></p>
+                        </div>
+                    </section>
+                </div>
+                <svg class="annotation" id="annotation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                    <path id="annotationPath" fill="none" stroke="white" stroke-opacity=".78" stroke-width="1.2"/>
+                    <circle id="annotationDot" r="3" fill="white"/>
+                </svg>
             </div>
-            <div class="landing-copy">
-                <h1 id="landing-title">Predict the next<br>five minutes.</h1>
-                <p class="landing-description">Use the last five minutes to predict the next five minutes using Seer.</p>
-                <a class="landing-explore" href="prediction.html">Explore <span aria-hidden="true">→</span></a>
+            <div class="story-marker" id="explore" aria-hidden="true"></div>
+        </section>
+
+        <section class="features" id="about" aria-label="How Squirrel works">
+            <div class="features-inner">
+                <article>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="18" width="6" height="11" rx="1"/><rect x="13" y="10" width="6" height="19" rx="1"/><rect x="23" y="3" width="6" height="26" rx="1"/></svg>
+                    <h2>Real-time data</h2>
+                    <p>Recent market microstructure from Alpaca.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7Z M3 16l13 7 13-7 M3 22l13 7 13-7"/></svg>
+                    <h2>Model-A</h2>
+                    <p>A trained neural network analyzes intraday market behavior.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M18 2 5 18h10l-1 12L27 14H17l1-12Z"/></svg>
+                    <h2>Five-minute prediction</h2>
+                    <p>Estimated price direction and model probability.</p>
+                </article>
             </div>
-            <button type="button" class="motion-toggle" id="motionToggle" hidden>Pause animation</button>
+        </section>
+        <section class="closing" aria-label="Try Squirrel">
+            <div class="closing-content">
+                <div class="closing-brand"><img src="assets/images/squirrel-mark.svg" width="40" height="40" alt="">Squirrel</div>
+                <a class="cta" href="prediction.html">Try Squirrel <span aria-hidden="true">→</span></a>
+            </div>
         </section>
     </main>
-    <script src="assets/landing.js"></script>
 </body>
 </html>
