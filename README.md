@@ -1,36 +1,52 @@
-# Seer on Vercel
+# Seer on Vercel — lightweight inference
 
-This package uses the previously approved Seer dark frontend, unchanged HTML/CSS and animation. It adds a same-origin FastAPI endpoint to the existing form. If you have newer local frontend/backend edits, compare and merge rather than replacing them blindly.
+This is the full project from the supplied Seer_Vercel.zip, with every file under `web/` preserved byte-for-byte. The original trained checkpoint was converted, not retrained. The original project remains the source of truth for training and research.
 
-## Attach your actual model
+## Runtime
 
-The binary checkpoint is not bundled here. Clone the public Model-A repository on your Mac, then attach it:
+The same-origin FastAPI routes remain `/api/predict` and `/api/health`. The original market microstructure feature calculator and trade signer are unchanged. `weights.json` contains the four learned float32 tensors extracted from the supplied 20 → 8 → 1 checkpoint. `scaler.json` is unchanged. Inference applies the original float64 scaling, casts to float32, and evaluates Linear → tanh → Linear → sigmoid in NumPy. The original classification threshold is 0.5.
+
+The direct Alpaca v2 REST client replaces the heavyweight SDK, requests historical quotes and trades in ascending order, and follows pagination. It prefers IEX, falls back to SIP on HTTP 400/403 only (not authentication failures, rate limits or timeouts), and rejects expired forecasts. A request has a 45-second market-data budget checked between pages; individual network timeouts are capped at 10 seconds. No prediction reports are written. The frontend/API contract is unchanged. Non-SPY model accuracy and probability calibration have not been established by these numerical equivalence tests.
+
+The deployment needs only FastAPI, Uvicorn, NumPy and pytz plus their dependencies. No PyTorch, scikit-learn, pandas or Alpaca SDK is needed. No original binary checkpoint, duplicate clone, Git history, virtual environment or .env is included. Keep your original backup for training.
+
+## Update the existing GitHub repository
+
+Keep the old project intact as a backup. Extract this ZIP on your Desktop; the extracted folder is `Seer_Vercel_Optimized`. If your old `Seer_Vercel` folder has the Git repository you already pushed, copy its Git metadata to the new folder (not its source or `.env`):
 
 ```sh
-cd ~/Desktop
-git clone https://github.com/sarthak-wadhawan/model-a.git model-a-vercel-source
-cd ~/Desktop/Seer_Vercel
-python3 attach_model.py ../model-a-vercel-source
+cd ~/Desktop/Seer_Vercel_Optimized
+cp -R ../Seer_Vercel/.git .
+git status -sb
+git fetch origin
+git status -sb
+git add -A
+git diff --cached --stat
+git commit -m "Replace PyTorch with lightweight Model-A inference"
+git push origin main
 ```
 
-This copies the original inference modules, `model.pt` and `scaler.json` into `model_a_source/` (outside the public web directory). It does not change your model repository, retrain, or write reports. The adapter reuses the live helpers; it rejects a forecast whose five-minute horizon has already elapsed.
+If the remote has new commits or the original working tree has uncommitted changes you want to keep, reconcile those before committing or pushing. Do not force push. Verify `git ls-files .env` produces no output. If real keys were previously committed, revoke/rotate them; deleting the file is insufficient. The uploaded archive included a local `.env`; it is intentionally excluded from this delivery.
 
-## Local test (optional but recommended)
+## Vercel
 
-Install uv and Python 3.12 if needed (`brew install uv`, `uv python install 3.12`). Run `uv sync`. Export `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` securely in your shell (do not commit them or include them in client JavaScript). Then:
+Keep the existing Vercel project linked to `seer-web`, FastAPI framework preset, root directory `./`, default build/install/output settings, Python 3.12. Keep `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` as sensitive server-side environment variables. A large-functions beta flag is no longer needed for this design and can be removed. Deploy the new GitHub commit (automatic if enabled). Check build logs for dependency installation and bundle size. Then open `/api/health`; `model_ready: true` confirms weights loaded and credentials present, not live connectivity. Test a ticker during a session with usable recent market data. Before unrestricted public use, configure rate protection and confirm Alpaca data-use permissions.
+
+## Optional local run and tests
+
+With uv installed, from this project folder:
 
 ```sh
+uv sync
 uv run uvicorn app:app --port 5500
 ```
 
-Open http://127.0.0.1:5500 and http://127.0.0.1:5500/api/health. Test the prediction during a session with usable recent data. Health only verifies required paths and environment variables, not credentials or live data.
+Set your existing credentials as shell environment variables before starting if testing live requests. The app does not load `.env` automatically. Open http://127.0.0.1:5500. For offline tests (no keys required):
 
-## Vercel deployment
+```sh
+uv run --group test python -m unittest discover -s tests -v
+```
 
-1. Create a new private GitHub repository (e.g. seer-web), and commit this directory **including model_a_source/**, excluding secrets and virtual environments. Verify with `git status`.
-2. Import the repository on Vercel. Select FastAPI if not autodetected, root directory `./`, leave build/install/output overrides at defaults. Python 3.12 is configured.
-3. In Vercel Project Settings > Environment Variables, set APCA_API_KEY_ID and APCA_API_SECRET_KEY for the intended environments. Use your existing credentials; do not put them in GitHub. 
-4. Deploy. Check /api/health and runtime logs. Test /prediction.html with live data. If the build exceeds the standard 500 MB Python function limit, check eligibility for Large Functions beta and set VERCEL_SUPPORT_LARGE_FUNCTIONS=1, then redeploy. CPU-only PyTorch is configured for Linux. Actual cloud build size is not measured here.
-5. Before opening to unrestricted traffic, check Alpaca data-use rights and set appropriate Vercel request/rate protection for /api/predict to prevent abuse of your API quota and compute budget.
+## Verification
 
-No Railway or separate hostname is required if the Vercel build and live inference succeed. No actual cloud deployment or live Alpaca request has been performed here. No API keys are included.
+Actual uploaded PyTorch checkpoint compared with the exported NumPy model on 12,002 synthetic feature vectors (including scaled random and stress cases). Maximum absolute probability error: 4.172325134277344e-07; no classification disagreements. Exact original feature vectors matched on synthetic event streams with and without pre-roll. Six offline regression tests passed, covering numerical fixtures, causal features, REST pagination, fallback and rate-limit errors, API routes, missing credentials, protected files, and mocked market-data inference. The numerical tests do not measure predictive accuracy. The local installed runtime dependency estimate was about 81 MiB (Linux Python 3.13), not a measured Vercel build. Actual Vercel deployment (Python 3.12) and live Alpaca inference remain unverified. The original checkpoint and scaler SHA-256 hashes are recorded in the exported weights file.

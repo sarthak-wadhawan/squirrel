@@ -11,6 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from model_adapter import model_paths, predict_live
+from frozen_model import load_frozen_model
+from market_data import MarketDataError
 
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / 'model_a_source'
@@ -25,12 +27,12 @@ def respond(payload, status=200):
 
 
 def readiness():
-    if not (MODEL / 'live_model_a.py').is_file():
-        return 'Model source missing. Run attach_model.py before deploying.'
     try:
-        model_paths(MODEL)
+        load_frozen_model(*model_paths(MODEL))
     except FileNotFoundError:
-        return 'Trained model or scaler missing.'
+        return 'Exported model weights or scaler missing.'
+    except (ValueError, KeyError, TypeError, OSError):
+        return 'Exported model weights or scaler invalid.'
     if not all(os.environ.get(k) for k in ('APCA_API_KEY_ID', 'APCA_API_SECRET_KEY')):
         return 'Alpaca credentials are not configured.'
     return None
@@ -39,7 +41,7 @@ def readiness():
 @app.get('/api/health')
 def health():
     issue = readiness()
-    return respond({'model_ready': issue is None, 'message': issue or 'Source, artifacts and credential variables present; live data not checked.'}, 503 if issue else 200)
+    return respond({'model_ready': issue is None, 'message': issue or 'Exported model loaded and credential variables present; live data not checked.'}, 503 if issue else 200)
 
 
 @app.post('/api/predict')
@@ -56,6 +58,8 @@ def predict(request: PredictionRequest):
         if result['direction'] not in ('UP', 'DOWN') or not math.isfinite(confidence) or not 0 <= confidence <= 1:
             raise RuntimeError('Invalid model output')
         return respond(result)
+    except MarketDataError as exc:
+        return respond({'error': str(exc)}, 502)
     except ValueError:
         return respond({'error': 'No usable recent market data or prediction input. Check the ticker and market session.'}, 422)
     except Exception:
