@@ -1,68 +1,236 @@
 # Squirrel
 
-Squirrel uses the last five minutes of market microstructure to estimate the next five minutes of stock price direction. The homepage, predictor and research walkthrough are plain HTML, CSS and JavaScript; FastAPI serves the site and the read-only prediction API.
+A quantitative research and stock price prediction web application
+that uses the last five minutes of market microstructure data to
+predict the direction of a stock's price over the next five minutes.
+Powered by Model A, a multilayer perceptron trained on historical
+market data obtained through the Alpaca API.
 
-## Run locally
+[Live Link]()
 
-Use Python 3.12 and `uv` from the project root.
+<!-- Squirrel Logo -->
 
-```sh
-uv sync --group test
-cp .env.example .env  # Only for a fresh installation; keep your existing .env otherwise.
+
+### Functionality
+
+Squirrel allows a user to -
+
+- Enter a stock ticker and request a prediction.
+- Retrieve recent market quotes and trades through the Alpaca API.
+- Predict whether a stock's price will move UP or DOWN over the next five minutes.
+- View the estimated probability associated with each prediction.
+- Explore the research and mathematical concepts behind Model A.
+- Understand market microstructure through interactive visualizations.
+- Learn about the model's architecture, training, testing, and historical performance.
+- Explore the academic papers that influenced the development of Model A.
+
+
+### Demo
+
+1. Homepage
+
+<!-- GIF -->
+
+
+2. Stock Price Prediction
+
+<!-- GIF -->
+
+
+3. Research and Model Selection
+
+<!-- GIF -->
+
+
+4. Market Microstructure and Feature Engineering
+
+<!-- GIF -->
+
+
+5. Neural Network Architecture
+
+<!-- GIF -->
+
+
+6. Model Training and Testing
+
+<!-- GIF -->
+
+
+7. Interactive Visualizations
+
+<!-- GIF -->
+
+
+### Quantitative Research
+
+Model A investigates whether market microstructure data contains
+predictive information about short-term stock price movements.
+
+The model uses four features calculated from historical quotes
+and trades:
+
+- Queue Imbalance
+- Signed Trade-Volume Imbalance
+- Relative Bid-Ask Spread
+- Midpoint Returns
+
+Five consecutive one-minute observations produce 20 numerical
+inputs for a multilayer perceptron with eight hidden neurons
+and one output neuron.
+
+The model returns the predicted direction and estimated probability
+of a stock's price movement over the next five minutes.
+
+
+### Research Papers
+
+- [The Price Impact of Order Book Events](https://arxiv.org/abs/1011.6402)
+
+- [Deep Learning Modelling of the Limit Order Book: A Comparative Perspective](https://arxiv.org/abs/2007.07319)
+
+- [Queue Imbalance as a One-Tick-Ahead Price Predictor in a Limit Order Book](https://arxiv.org/abs/1512.03492)
+
+- [Inferring Trade Direction from Intraday Data](https://doi.org/10.1111/j.1540-6261.1991.tb02683.x)
+
+- [DeepLOB: Deep Convolutional Neural Networks for Limit Order Books](https://arxiv.org/abs/1808.03668)
+
+
+### System Design
+
+
+### System Design
+
+```mermaid
+flowchart TD
+    A[Alpaca Market Data API]
+
+    subgraph Training[Offline Model Training]
+        B[Historical Quotes and Trades]
+        C[Feature Engineering]
+        D[Preprocessing and Labeling]
+        E[MLP Training - PyTorch]
+        F[Trained Weights and Scaler]
+        G[Historical Validation and Replay]
+
+        B --> C --> D --> E --> F
+        F --> G
+    end
+
+    subgraph Inference[Live Prediction]
+        H[Recent Quotes and Trades]
+        I[Feature Engineering]
+        J[Normalization]
+        K[Model A - NumPy Inference]
+        L[Direction and Probability]
+
+        H --> I --> J --> K --> L
+    end
+
+    A --> B
+    A --> H
+
+    F -. Saved Scaler .-> J
+    F -. Frozen Weights .-> K
+
+    M[FastAPI Backend]
+    N[Squirrel Frontend]
+    O[User]
+
+    O -->|Stock Ticker| N
+    N -->|Prediction Request| M
+    M -->|Fetch Market Data| A
+    L --> M
+    M -->|JSON Response| N
+    N -->|Display Prediction| O
 ```
 
-Set `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` in `.env`, then run:
+- Alpaca API provides historical and recent market quotes and trades.
+- The Python backend processes market events and calculates
+  microstructure features.
+- The feature vector is normalized using the saved training scaler.
+- Model A performs inference using its trained neural network weights.
+- FastAPI returns the predicted direction and estimated probability.
+- The frontend displays the prediction and provides an interactive
+  research tutorial.
 
-```sh
+
+### Technologies Used
+
+- HTML
+- CSS
+- JavaScript
+- Python
+- FastAPI
+- NumPy
+- PyTorch (Model Training)
+- Scikit-learn (Data Preprocessing)
+- Alpaca Market Data API
+- Uvicorn
+- UV
+- Vercel
+
+
+### How to Run Locally
+
+Step 1 - Clone the repository in a new directory:
+
+```bash
+git clone https://github.com/sarthak-wadhawan/squirrel.git
+cd squirrel
+```
+
+Step 2 - Install dependencies:
+
+```bash
+uv sync
+```
+
+Step 3 - Create a .env file in the root directory with the
+following information:
+
+```env
+# Alpaca API
+APCA_API_KEY_ID=
+APCA_API_SECRET_KEY=
+```
+
+Step 4 - Load the environment variables:
+
+```bash
 set -a
 source .env
 set +a
-uv run uvicorn app:app --reload
 ```
 
-Open http://127.0.0.1:8000/. The About page is at `/about.html` and the predictor is at `/prediction.html`. To preview only the static frontend without API credentials, run `python3 -m http.server 8000 --directory web` instead. Prediction requests require the FastAPI server.
+Step 5 - Run the application locally:
 
-For Vercel, retain the existing `vercel.json` and configure the Alpaca environment variables in the project settings. Never commit credentials.
-
-## Edit the website
-
-| File | Purpose |
-| --- | --- |
-| `web/index.html` | Original homepage content and scrolling story |
-| `web/prediction.html` | Prediction form and results |
-| `web/about.html` | Complete first-person research walkthrough, with editable sections and inline diagrams |
-| `web/assets/site.css` | Shared original header, navigation and site defaults |
-| `web/assets/squirrel.css` | Homepage layout and animation styles |
-| `web/assets/prediction.css` | Prediction form and results styling |
-| `web/assets/about.css` | Research cards, diagrams, tables and responsive layout |
-| `web/assets/squirrel.js` | Homepage scroll animation |
-| `web/assets/app.js` | Prediction API integration |
-| `web/assets/about.js` | Four teaching sliders |
-
-The three HTML pages use identical static header markup and one shared stylesheet. Keeping the markup static avoids a runtime fetch or framework dependency and preserves the header on pages with JavaScript disabled. If you edit the navigation links, make the same change in all three files. The About page uses one continuous research narrative, without numbering, pagination or a contents table. Section comments and descriptive IDs make the content easy to find.
-
-The paper comparisons link to the original sources. The model comparison uses Table 7 of Briola, Turiel and Aste (2020). The paper's event-based horizons and three-class task are different from Model A's binary five-minute forecast. The historical experiment numbers are carried forward from the original About page, not a new training run.
-
-## Backend
-
-`app.py` serves static files and `/api/health` and `/api/predict`. `market_data.py` obtains quotes and trades from Alpaca. `model_adapter.py` builds the feature vector and calls `frozen_model.py`. The `model_a_source` directory contains the original feature calculations and the exported weights and scaler. The original research/training repository is separate from this deployment.
-
-## Testing
-
-```sh
-uv run python -m unittest discover -s tests -v
+```bash
+uv run python -m uvicorn app:app --reload
 ```
 
-The six offline regression tests cover exported-weight parity, feature parity and leakage, Alpaca pagination and fallback, static routes, credential handling and a mocked API prediction. They do not call Alpaca or retrain the model.
+Open http://localhost:8000
 
-## Integrating this cleaned version
 
-The ZIP excludes the original `.git`, `.env`, `.venv`, Python caches and macOS metadata. It includes the complete source, tests, model artifacts and deployment configuration. Keep your existing Git history and private credentials when copying this version into your repository.
+### Testing
 
-If merging into an existing working tree, remove these obsolete files manually (they were present in the original ZIP but are not used by the current site):
+Run the automated regression tests:
 
-- `web/assets/landing.js`
-- `web/assets/images/squirrel-scene.webp`
-- `squirrel.png` at the project root (duplicate of the homepage image in `web/assets/images/`)
+```bash
+uv run --group test python -m unittest discover -s tests -v
+```
 
-The cleanup also removes unused historical CSV streaming/session helpers and unused inference helper methods from the deployed subset of Model A. The original weights, scaler, feature equations and REST fetch behavior remain unchanged. `pytz` is no longer needed in this deployment, and the lockfile removes only that dependency and updates the project name. The pinned dependency installation should be checked on the target Python 3.12 environment.
+The tests cover:
+
+- Feature calculation
+- Model prediction parity
+- Data leakage prevention
+- Alpaca API integration using mocked responses
+- API endpoints
+- Credential handling
+
+
+### Disclaimer
+
+Squirrel is a quantitative research project. Predictions are
+experimental and are not financial advice.
