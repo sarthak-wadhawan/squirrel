@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <link rel="stylesheet" href="assets/style.css?v=4">
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <title>Seer | Prediction</title>
+</head>
+<body class="prediction-page">
+    <main class="predictor-section" aria-labelledby="prediction-title">
+        <a class="home-link" href="index.html">← Home</a>
+        <div class="info">
+            <h1 id="prediction-title">Prediction</h1>
+            <p>Seer predicts whether a stock's price will rise or fall in the next five minutes.</p>
+        </div>
+        <div class="output" id="predictor">
+            <form id="predictionForm">
+                <label for="stockSymbol">Stock symbol</label>
+                <div class="form-row">
+                    <input type="text" id="stockSymbol" name="stockSymbol" placeholder="e.g. AAPL" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                    <button type="submit">Run Prediction</button>
+                </div>
+            </form>
+            <div class="predictionResult" aria-live="polite">
+                <div class="resultRow">
+                    <span>Stock</span>
+                    <span id="selectedStock">—</span>
+                </div>
+                <div class="resultRow">
+                    <span>Predicted Direction</span>
+                    <span id="predictionDirection">—</span>
+                </div>
+                <div class="resultRow">
+                    <span>Probability</span>
+                    <span id="predictionConfidence">—</span>
+                </div>
+            </div>
+        </div>
+        <p class="predictor-disclaimer">Not financial advice.</p>
+    </main>
+    <script src="assets/app.js"></script>
+</body>
+</html>
